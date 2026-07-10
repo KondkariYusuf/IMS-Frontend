@@ -9,6 +9,7 @@ export function useUploadAttendance() {
     onSuccess: (_, { batchId, lectureId }) => {
       queryClient.invalidateQueries({ queryKey: ['lectures', batchId] });
       queryClient.invalidateQueries({ queryKey: ['attendance', batchId, lectureId] });
+      queryClient.invalidateQueries({ queryKey: ['batchStudents', batchId] });
     },
   });
 }
@@ -18,6 +19,14 @@ export function useAttendanceResults(batchId, lectureId) {
     queryKey: ['attendance', batchId, lectureId],
     queryFn: () => teacherApi.uploadAttendanceCSV(batchId, lectureId, null),
     enabled: !!lectureId,
+  });
+}
+
+export function useBatchStudents(batchId) {
+  return useQuery({
+    queryKey: ['batchStudents', batchId],
+    queryFn: () => teacherApi.getBatchStudents(batchId),
+    enabled: !!batchId,
   });
 }
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLectures } from '../../hooks/useLectures';
 import { useUploadQuiz, useQuizResults } from '../../hooks/useQuiz';
+import { useBatchStudents } from '../../hooks/useAttendance';
 import DataTable from '../common/DataTable';
 import Badge from '../common/Badge';
 import Button from '../common/Button';
@@ -13,6 +14,7 @@ export function QuizCSVUpload({ batchId }) {
   // Queries & Mutations
   const { data: lectures = [] } = useLectures(resolvedBatchId);
   const uploadQuizMutation = useUploadQuiz();
+  const { data: studentsData = [] } = useBatchStudents(resolvedBatchId);
 
   const [selectedLectureId, setSelectedLectureId] = useState('');
   const [jsonText, setJsonText] = useState('');
@@ -23,11 +25,24 @@ export function QuizCSVUpload({ batchId }) {
   const { data: resultsData, isLoading } = useQuizResults(resolvedBatchId, selectedLectureId);
   const quizRecords = Array.isArray(resultsData)
     ? resultsData
-    : (resultsData?.quiz || resultsData?.results || []);
+    : (resultsData?.quiz || resultsData?.quizResults || resultsData?.results || []);
+
+  const studentLookup = {};
+  studentsData.forEach(item => {
+    const s = item.student || item;
+    if (s && s._id) {
+      studentLookup[s._id] = s.userId?.name || s.name || '';
+    }
+  });
+
+  const recordsWithNames = quizRecords.map(rec => ({
+    ...rec,
+    studentName: rec.studentName || studentLookup[rec.studentId] || '—'
+  }));
 
   // Filter lectures to allow quiz uploads
   const uploadableLectures = lectures.filter(
-    (l) => l.status === 'in_progress' || l.status === 'completed'
+    (l) => l.status === 'completed'
   );
 
   const validateAndImport = async (rawString) => {
@@ -39,11 +54,17 @@ export function QuizCSVUpload({ batchId }) {
       return;
     }
 
+    let parsed;
     try {
-      const parsed = JSON.parse(rawString);
+      parsed = JSON.parse(rawString);
+    } catch (e) {
+      setImportError('Invalid JSON format. Please verify syntax.');
+      return;
+    }
 
+    try {
       // Validation checks
-      if (!Array.isArray(parsed)) {
+      if (!parsed || !Array.isArray(parsed)) {
         setImportError('JSON must be an array of student quiz records.');
         return;
       }
@@ -75,8 +96,8 @@ export function QuizCSVUpload({ batchId }) {
 
       setImportSuccess(`Successfully imported quiz results for ${parsed.length} students!`);
       setJsonText('');
-    } catch (e) {
-      setImportError('Invalid JSON format. Please verify syntax.');
+    } catch (err) {
+      setImportError(err.message || 'Failed to submit quiz results.');
     }
   };
 
@@ -104,7 +125,7 @@ export function QuizCSVUpload({ batchId }) {
           Import Quiz Scores JSON
         </h4>
         <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-secondary)', marginBottom: 'var(--space-sm)' }}>
-          Select a lecture session and paste/upload its Google Forms/Kahoot evaluation grades in JSON format.
+          Select a completed lecture session and submit attendance in JSON format.
         </p>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
@@ -133,7 +154,7 @@ export function QuizCSVUpload({ batchId }) {
               <option value="">-- Choose Lecture --</option>
               {uploadableLectures.map((l) => (
                 <option key={l.id} value={l.id}>
-                  {l.title} ({new Date(l.date).toLocaleDateString()})
+                  {l.title} ({new Date(l.date || l.sessionDateAndTime).toLocaleDateString()})
                 </option>
               ))}
             </select>
@@ -218,7 +239,7 @@ export function QuizCSVUpload({ batchId }) {
           {isLoading ? (
             <div style={{ padding: 'var(--space-md)', textAlign: 'center', fontSize: 'var(--text-sm)' }}>Loading results...</div>
           ) : (
-            <QuizResultTable records={quizRecords} />
+            <QuizResultTable records={recordsWithNames} />
           )}
         </div>
       )}

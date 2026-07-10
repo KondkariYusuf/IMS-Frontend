@@ -72,10 +72,22 @@ export default function LectureList({ batchId }) {
 
   const handleDeleteLecture = async (lecture) => {
     if (window.confirm(`Are you sure you want to delete "${lecture.title}"?`)) {
-      await deleteLectureMutation.mutateAsync({
-        batchId: resolvedBatchId,
-        lectureId: lecture.id
-      });
+      try {
+        if (lecture.status === 'in_progress') {
+          await updateStatusMutation.mutateAsync({
+            batchId: resolvedBatchId,
+            lectureId: lecture.id,
+            status: 'cancelled'
+          });
+        } else {
+          await deleteLectureMutation.mutateAsync({
+            batchId: resolvedBatchId,
+            lectureId: lecture.id
+          });
+        }
+      } catch (err) {
+        alert(err.message || 'Failed to delete lecture');
+      }
     }
   };
 

@@ -183,7 +183,7 @@ function convertLocalToUtcTime(isoDateTimeStr, timeStr) {
   const datePart = isoDateTimeStr.split('T')[0];
   const localDate = new Date(`${datePart}T${timeStr}:00`);
   if (isNaN(localDate.getTime())) return timeStr;
-  
+
   const utcHours = String(localDate.getUTCHours()).padStart(2, '0');
   const utcMinutes = String(localDate.getUTCMinutes()).padStart(2, '0');
   return `${utcHours}:${utcMinutes}`;
@@ -196,11 +196,11 @@ function convertUtcToLocalTime(isoDateTimeStr, utcTimeStr) {
   const year = Number(parts[0]);
   const month = Number(parts[1]) - 1;
   const day = Number(parts[2]);
-  
+
   const [utcHours, utcMinutes] = utcTimeStr.split(':').map(Number);
   const dateUtc = new Date(Date.UTC(year, month, day, utcHours, utcMinutes, 0));
   if (isNaN(dateUtc.getTime())) return utcTimeStr;
-  
+
   const localHours = String(dateUtc.getHours()).padStart(2, '0');
   const localMinutes = String(dateUtc.getMinutes()).padStart(2, '0');
   return `${localHours}:${localMinutes}`;
@@ -446,4 +446,23 @@ export async function createCourse(data) {
     batchId: data.batchId
   };
   return mockResponse(newCourse);
+}
+
+export async function getBatchStudents(batchId) {
+  if (!USE_MOCK) {
+    return apiClient.get(`/instructor/students/${batchId}`);
+  }
+  const students = mockStudents.filter((s) => s.batchId === batchId);
+  return mockResponse(students.map(s => ({ student: s, ledger: [] })));
+}
+
+export async function getTeacherDashboardStats() {
+  if (!USE_MOCK) {
+    return apiClient.get('/instructor/dashboard');
+  }
+  return mockResponse({
+    upcomingSessions: mockLectures.filter(l => l.status === 'scheduled'),
+    pendingAttendance: mockLectures.filter(l => l.status === 'completed' && l.attendanceCount === null),
+    pendingQuiz: mockLectures.filter(l => l.status === 'completed' && l.avgQuizScore === null),
+  });
 }

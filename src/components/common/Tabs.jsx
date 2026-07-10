@@ -20,7 +20,14 @@ export default function Tabs({ tabs = [], defaultTab = 0, className = '' }) {
         ))}
       </div>
       <div className={styles.tabPanel} role="tabpanel">
-        {tabs[activeIndex]?.content}
+        {tabs.map((tab, i) => (
+          <div
+            key={tab.label}
+            style={{ display: i === activeIndex ? 'block' : 'none' }}
+          >
+            {tab.content}
+          </div>
+        ))}
       </div>
     </div>
   );

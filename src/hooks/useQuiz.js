@@ -9,6 +9,7 @@ export function useUploadQuiz() {
     onSuccess: (_, { batchId, lectureId }) => {
       queryClient.invalidateQueries({ queryKey: ['lectures', batchId] });
       queryClient.invalidateQueries({ queryKey: ['quizResults', batchId, lectureId] });
+      queryClient.invalidateQueries({ queryKey: ['batchStudents', batchId] });
     },
   });
 }

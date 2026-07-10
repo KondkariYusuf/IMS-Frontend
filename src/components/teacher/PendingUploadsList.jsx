@@ -1,11 +1,35 @@
 import { Clock, Upload } from 'lucide-react';
 import Card from '../common/Card';
+import { useTeacherDashboardStats } from '../../hooks/useDashboard';
 
 export default function PendingUploadsList() {
-  const pendingItems = [
-    { id: 1, type: 'Attendance', lecture: 'React Components & JSX', date: '2026-02-02' },
-    { id: 2, type: 'Quiz', lecture: 'React Components & JSX', date: '2026-02-02' },
-  ];
+  const { data, isLoading } = useTeacherDashboardStats();
+
+  if (isLoading) {
+    return (
+      <Card title="Pending Uploads">
+        <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--text-sm)', textAlign: 'center', padding: 'var(--space-md) 0' }}>
+          Loading action items...
+        </p>
+      </Card>
+    );
+  }
+
+  const attendanceItems = (data?.pendingAttendance || []).map((session) => ({
+    id: `att-${session._id || session.id}`,
+    type: 'Attendance',
+    lecture: session.title,
+    date: new Date(session.sessionDateAndTime || session.date || Date.now()).toLocaleDateString(),
+  }));
+
+  const quizItems = (data?.pendingQuiz || []).map((session) => ({
+    id: `quiz-${session._id || session.id}`,
+    type: 'Quiz',
+    lecture: session.title,
+    date: new Date(session.sessionDateAndTime || session.date || Date.now()).toLocaleDateString(),
+  }));
+
+  const pendingItems = [...attendanceItems, ...quizItems];
 
   return (
     <Card title="Pending Uploads">

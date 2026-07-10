@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLectures } from '../../hooks/useLectures';
-import { useUploadAttendance, useAttendanceResults } from '../../hooks/useAttendance';
+import { useUploadAttendance, useAttendanceResults, useBatchStudents } from '../../hooks/useAttendance';
 import DataTable from '../common/DataTable';
 import Badge from '../common/Badge';
 import Button from '../common/Button';
@@ -11,11 +11,12 @@ const STATUS_VARIANTS = { present: 'success', absent: 'error', late: 'warning', 
 
 export function AttendanceCSVUpload({ batchId }) {
   const resolvedBatchId = batchId || 'batch-001';
-  
+
   // Queries & Mutations
   const { data: lectures = [] } = useLectures(resolvedBatchId);
   const uploadAttendanceMutation = useUploadAttendance();
-  
+  const { data: studentsData = [] } = useBatchStudents(resolvedBatchId);
+
   const [selectedLectureId, setSelectedLectureId] = useState('');
   const [jsonText, setJsonText] = useState('');
   const [importError, setImportError] = useState('');
@@ -27,9 +28,22 @@ export function AttendanceCSVUpload({ batchId }) {
     ? resultsData
     : (resultsData?.attendance || resultsData?.results || []);
 
-  // Filter lectures to only allow uploads for in_progress/completed lectures
+  const studentLookup = {};
+  studentsData.forEach(item => {
+    const s = item.student || item;
+    if (s && s._id) {
+      studentLookup[s._id] = s.userId?.name || s.name || '';
+    }
+  });
+
+  const recordsWithNames = attendanceRecords.map(rec => ({
+    ...rec,
+    studentName: rec.studentName || studentLookup[rec.studentId] || '—'
+  }));
+
+  // Filter lectures to only allow uploads for completed lectures
   const uploadableLectures = lectures.filter(
-    (l) => l.status === 'in_progress' || l.status === 'completed'
+    (l) => l.status === 'completed'
   );
 
   const validateAndImport = async (rawString) => {
@@ -41,11 +55,17 @@ export function AttendanceCSVUpload({ batchId }) {
       return;
     }
 
+    let parsed;
     try {
-      const parsed = JSON.parse(rawString);
-      
+      parsed = JSON.parse(rawString);
+    } catch (e) {
+      setImportError('Invalid JSON format. Please verify syntax.');
+      return;
+    }
+
+    try {
       // Validation checks
-      if (!Array.isArray(parsed)) {
+      if (!parsed || !Array.isArray(parsed)) {
         setImportError('JSON must be an array of student attendance records.');
         return;
       }
@@ -72,8 +92,8 @@ export function AttendanceCSVUpload({ batchId }) {
 
       setImportSuccess(`Successfully imported attendance for ${parsed.length} students!`);
       setJsonText('');
-    } catch (e) {
-      setImportError('Invalid JSON format. Please verify syntax.');
+    } catch (err) {
+      setImportError(err.message || 'Failed to submit attendance.');
     }
   };
 
@@ -101,7 +121,7 @@ export function AttendanceCSVUpload({ batchId }) {
           Import Attendance JSON
         </h4>
         <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-secondary)', marginBottom: 'var(--space-sm)' }}>
-          Select a live or completed lecture session and submit attendance in JSON format.
+          Select a completed lecture session and submit attendance in JSON format.
         </p>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
@@ -130,7 +150,7 @@ export function AttendanceCSVUpload({ batchId }) {
               <option value="">-- Choose Lecture --</option>
               {uploadableLectures.map((l) => (
                 <option key={l.id} value={l.id}>
-                  {l.title} ({new Date(l.date).toLocaleDateString()})
+                  {l.title} ({new Date(l.date || l.sessionDateAndTime).toLocaleDateString()})
                 </option>
               ))}
             </select>
@@ -215,7 +235,7 @@ export function AttendanceCSVUpload({ batchId }) {
           {isLoading ? (
             <div style={{ padding: 'var(--space-md)', textAlign: 'center', fontSize: 'var(--text-sm)' }}>Loading records...</div>
           ) : (
-            <AttendanceResultTable records={attendanceRecords} />
+            <AttendanceResultTable records={recordsWithNames} />
           )}
         </div>
       )}

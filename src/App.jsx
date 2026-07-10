@@ -56,6 +56,7 @@ export default function App() {
                 {/* Teacher Routes */}
                 <Route element={<RoleRoute allowedRoles={[ROLES.TEACHER]} />}>
                   <Route path="/teacher" element={<TeacherDashboard />} />
+                  <Route path="/teacher/batches" element={<TeacherDashboard />} />
                   <Route path="/teacher/batches/:id" element={<TeacherBatchDetail />} />
                   <Route path="/teacher/profile" element={<TeacherProfile />} />
                 </Route>
