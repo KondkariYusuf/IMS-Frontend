@@ -17,10 +17,10 @@ export default function Topbar({ title }) {
   const [showLogout, setShowLogout] = useState(false);
 
   // Fetch notifications to calculate dynamic unreadCount
-  const { data: notificationsData } = useNotifications();
+  const { data: notificationsData } = useNotifications(user?.id);
   const notifications = Array.isArray(notificationsData) 
     ? notificationsData 
-    : (notificationsData?.notifications || notificationsData?.data || []);
+    : (notificationsData?.data?.notifications || notificationsData?.notifications || (Array.isArray(notificationsData?.data) ? notificationsData.data : []));
   const unreadCount = notifications.filter(n => !n.read && !n.isRead).length;
 
   return (

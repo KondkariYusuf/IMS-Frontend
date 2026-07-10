@@ -1,30 +1,31 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import * as studentApi from '../api/studentApi';
 
-export function useNotifications() {
+export function useNotifications(studentId) {
   return useQuery({
-    queryKey: ['notifications'],
-    queryFn: studentApi.getNotifications,
+    queryKey: ['notifications', studentId],
+    queryFn: () => studentApi.getNotifications(studentId),
     refetchInterval: 15000, // Poll every 15s for new notifications
+    enabled: !!studentId,
   });
 }
 
-export function useMarkNotificationRead() {
+export function useMarkNotificationRead(studentId) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id) => studentApi.markNotificationRead(id),
+    mutationFn: (id) => studentApi.markNotificationRead(id, studentId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['notifications', studentId] });
     },
   });
 }
 
-export function useMarkAllNotificationsRead() {
+export function useMarkAllNotificationsRead(studentId) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => studentApi.markAllNotificationsRead(),
+    mutationFn: () => studentApi.markAllNotificationsRead(studentId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['notifications', studentId] });
     },
   });
 }

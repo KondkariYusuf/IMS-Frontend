@@ -1,20 +1,22 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useNotifications, useMarkNotificationRead, useMarkAllNotificationsRead } from '../../hooks/useNotifications';
+import { useAuth } from '../../hooks/useAuth';
 import { timeAgo } from '../../utils/formatters';
 import styles from './Layout.module.css';
 
 export default function NotificationDropdown({ onClose }) {
   const ref = useRef(null);
   const navigate = useNavigate();
+  const { user } = useAuth();
 
-  const { data: notificationsData, isLoading } = useNotifications();
-  const markReadMutation = useMarkNotificationRead();
-  const markAllReadMutation = useMarkAllNotificationsRead();
+  const { data: notificationsData, isLoading } = useNotifications(user?.id);
+  const markReadMutation = useMarkNotificationRead(user?.id);
+  const markAllReadMutation = useMarkAllNotificationsRead(user?.id);
 
   const notifications = Array.isArray(notificationsData) 
     ? notificationsData 
-    : (notificationsData?.notifications || notificationsData?.data || []);
+    : (notificationsData?.data?.notifications || notificationsData?.notifications || (Array.isArray(notificationsData?.data) ? notificationsData.data : []));
 
   useEffect(() => {
     const handleClickOutside = (e) => {
