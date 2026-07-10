@@ -2,10 +2,12 @@ import Card from '../common/Card';
 import { formatDateTime } from '../../utils/formatters';
 import Badge from '../common/Badge';
 import { useTeacherDashboardStats } from '../../hooks/useDashboard';
+import { useNavigate } from 'react-router-dom';
 
 export default function TeacherUpcomingLectures() {
   const { data, isLoading } = useTeacherDashboardStats();
   const upcoming = data?.upcomingSessions || [];
+  const navigate = useNavigate();
 
   if (isLoading) {
     return (
@@ -24,11 +26,19 @@ export default function TeacherUpcomingLectures() {
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
           {upcoming.map((lecture) => (
-            <div key={lecture._id || lecture.id} style={{
-              display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-              padding: 'var(--space-sm) var(--space-md)',
-              border: '2px solid var(--color-neutral)',
-            }}>
+            <div 
+              key={lecture._id || lecture.id} 
+              onClick={() => navigate(`/teacher/batches/${lecture.batchId}`, { state: { activeTab: 2 } })}
+              style={{
+                display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                padding: 'var(--space-sm) var(--space-md)',
+                border: '2px solid var(--color-neutral)',
+                cursor: 'pointer',
+                transition: 'border-color var(--transition-fast)',
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.borderColor = 'var(--color-primary)'}
+              onMouseLeave={(e) => e.currentTarget.style.borderColor = 'var(--color-neutral)'}
+            >
               <div>
                 <div style={{ fontWeight: 'var(--font-bold)', fontSize: 'var(--text-sm)' }}>{lecture.title}</div>
                 <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-secondary)' }}>

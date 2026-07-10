@@ -46,6 +46,7 @@ export const NAV_ITEMS = {
   [ROLES.TEACHER]: [
     { label: 'Dashboard', path: '/teacher', icon: 'LayoutDashboard' },
     { label: 'My Batches', path: '/teacher/batches', icon: 'Layers' },
+    { label: 'Students', path: '/teacher/students', icon: 'Users' },
     { label: 'Profile', path: '/teacher/profile', icon: 'User' },
   ],
   [ROLES.STUDENT]: [

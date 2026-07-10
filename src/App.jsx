@@ -23,6 +23,8 @@ import AdminAuditLog from './pages/admin/AdminAuditLog';
 import TeacherDashboard from './pages/teacher/TeacherDashboard';
 import TeacherBatchDetail from './pages/teacher/TeacherBatchDetail';
 import TeacherProfile from './pages/teacher/TeacherProfile';
+import TeacherStudents from './pages/teacher/TeacherStudents';
+import TeacherBatches from './pages/teacher/TeacherBatches';
 
 // Student Pages
 import StudentDashboard from './pages/student/StudentDashboard';
@@ -56,8 +58,9 @@ export default function App() {
                 {/* Teacher Routes */}
                 <Route element={<RoleRoute allowedRoles={[ROLES.TEACHER]} />}>
                   <Route path="/teacher" element={<TeacherDashboard />} />
-                  <Route path="/teacher/batches" element={<TeacherDashboard />} />
+                  <Route path="/teacher/batches" element={<TeacherBatches />} />
                   <Route path="/teacher/batches/:id" element={<TeacherBatchDetail />} />
+                  <Route path="/teacher/students" element={<TeacherStudents />} />
                   <Route path="/teacher/profile" element={<TeacherProfile />} />
                 </Route>
 

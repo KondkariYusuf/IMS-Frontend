@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useLectures } from '../../hooks/useLectures';
 import { useUploadQuiz, useQuizResults } from '../../hooks/useQuiz';
 import { useBatchStudents } from '../../hooks/useAttendance';
@@ -8,7 +8,7 @@ import Button from '../common/Button';
 import Textarea from '../common/Textarea';
 import { FileText, Check, AlertTriangle, Award } from 'lucide-react';
 
-export function QuizCSVUpload({ batchId }) {
+export function QuizCSVUpload({ batchId, initialLectureId = '' }) {
   const resolvedBatchId = batchId || 'batch-001';
 
   // Queries & Mutations
@@ -16,10 +16,16 @@ export function QuizCSVUpload({ batchId }) {
   const uploadQuizMutation = useUploadQuiz();
   const { data: studentsData = [] } = useBatchStudents(resolvedBatchId);
 
-  const [selectedLectureId, setSelectedLectureId] = useState('');
+  const [selectedLectureId, setSelectedLectureId] = useState(initialLectureId);
   const [jsonText, setJsonText] = useState('');
   const [importError, setImportError] = useState('');
   const [importSuccess, setImportSuccess] = useState('');
+
+  useEffect(() => {
+    if (initialLectureId) {
+      setSelectedLectureId(initialLectureId);
+    }
+  }, [initialLectureId]);
 
   // Fetch results when a lecture is selected
   const { data: resultsData, isLoading } = useQuizResults(resolvedBatchId, selectedLectureId);

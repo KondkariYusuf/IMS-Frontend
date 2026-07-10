@@ -228,7 +228,7 @@ export default function LectureList({ batchId }) {
       <Modal isOpen={!!summaryLecture} onClose={() => setSummaryLecture(null)} title="Session Performance Summary">
         {summaryLecture && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
-            <PerLectureSummaryCard lecture={summaryLecture} />
+            <PerLectureSummaryCard batchId={resolvedBatchId} lecture={summaryLecture} />
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 'var(--space-sm)' }}>
               <Button variant="primary" onClick={() => setSummaryLecture(null)}>Done</Button>
             </div>

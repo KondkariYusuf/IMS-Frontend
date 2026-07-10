@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useLectures } from '../../hooks/useLectures';
 import { useUploadAttendance, useAttendanceResults, useBatchStudents } from '../../hooks/useAttendance';
 import DataTable from '../common/DataTable';
@@ -9,7 +9,7 @@ import { FileText, Check, AlertTriangle, Users } from 'lucide-react';
 
 const STATUS_VARIANTS = { present: 'success', absent: 'error', late: 'warning', excused: 'info', half: 'warning' };
 
-export function AttendanceCSVUpload({ batchId }) {
+export function AttendanceCSVUpload({ batchId, initialLectureId = '' }) {
   const resolvedBatchId = batchId || 'batch-001';
 
   // Queries & Mutations
@@ -17,10 +17,16 @@ export function AttendanceCSVUpload({ batchId }) {
   const uploadAttendanceMutation = useUploadAttendance();
   const { data: studentsData = [] } = useBatchStudents(resolvedBatchId);
 
-  const [selectedLectureId, setSelectedLectureId] = useState('');
+  const [selectedLectureId, setSelectedLectureId] = useState(initialLectureId);
   const [jsonText, setJsonText] = useState('');
   const [importError, setImportError] = useState('');
   const [importSuccess, setImportSuccess] = useState('');
+
+  useEffect(() => {
+    if (initialLectureId) {
+      setSelectedLectureId(initialLectureId);
+    }
+  }, [initialLectureId]);
 
   // Fetch results when a lecture is selected
   const { data: resultsData, isLoading } = useAttendanceResults(resolvedBatchId, selectedLectureId);

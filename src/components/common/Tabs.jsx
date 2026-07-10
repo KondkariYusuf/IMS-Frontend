@@ -1,8 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import styles from './Tabs.module.css';
 
 export default function Tabs({ tabs = [], defaultTab = 0, className = '' }) {
   const [activeIndex, setActiveIndex] = useState(defaultTab);
+
+  useEffect(() => {
+    setActiveIndex(defaultTab);
+  }, [defaultTab]);
 
   return (
     <div className={`${styles.tabs} ${className}`}>
