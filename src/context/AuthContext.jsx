@@ -1,9 +1,11 @@
-import { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import { createContext, useContext, useState, useCallback, useMemo, useEffect } from 'react';
 import { ROLES } from '../utils/constants';
+import * as authApi from '../api/authApi';
+import { USE_MOCK } from '../api/mockHelpers';
+import apiClient from '../api/apiClient';
 
 const AuthContext = createContext(null);
 
-// Mock users for development — switch between them to demo all 4 role UIs
 const MOCK_USERS = {
   [ROLES.ADMIN]: {
     id: 'admin-001',
@@ -30,39 +32,92 @@ const MOCK_USERS = {
 };
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(MOCK_USERS[ROLES.ADMIN]);
-  const [token, setToken] = useState('mock-jwt-token');
+  const [user, setUser] = useState(() => {
+    // If not mock, restore user session from local storage on load
+    if (!USE_MOCK) {
+      const savedUser = localStorage.getItem('ims_user');
+      return savedUser ? JSON.parse(savedUser) : null;
+    }
+    return MOCK_USERS[ROLES.ADMIN];
+  });
+
+  const [token, setToken] = useState(() => {
+    return localStorage.getItem('ims_token') || (USE_MOCK ? 'mock-jwt-token' : null);
+  });
 
   const login = useCallback(async (email, password) => {
-    // In production: const { data } = await authApi.login({ email, password });
-    // For now, determine role from email domain prefix for demo purposes
-    await new Promise((r) => setTimeout(r, 400));
-    const role = email.includes('teacher')
-      ? ROLES.TEACHER
-      : email.includes('student')
-        ? ROLES.STUDENT
-        : ROLES.ADMIN;
-    const mockUser = MOCK_USERS[role];
-    setUser(mockUser);
-    setToken('mock-jwt-token');
-    localStorage.setItem('ims_token', 'mock-jwt-token');
-    return mockUser;
+    const res = await authApi.login({ email, password });
+    const resolvedToken = res.accessToken || res.token;
+    const rawRole = res.user?.role || '';
+    const normalizedRole = rawRole.toLowerCase() === 'instructor' ? ROLES.TEACHER : rawRole.toLowerCase();
+    
+    const normalizedUser = {
+      ...res.user,
+      role: normalizedRole
+    };
+
+    setUser(normalizedUser);
+    setToken(resolvedToken);
+    localStorage.setItem('ims_token', resolvedToken);
+    if (!USE_MOCK) {
+      localStorage.setItem('ims_user', JSON.stringify(normalizedUser));
+    }
+    return normalizedUser;
   }, []);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    try {
+      await authApi.logout();
+    } catch (e) {
+      console.error('Logout error:', e);
+    }
     setUser(null);
     setToken(null);
     localStorage.removeItem('ims_token');
+    localStorage.removeItem('ims_user');
   }, []);
 
   const switchRole = useCallback(
     (role) => {
-      if (MOCK_USERS[role]) {
+      if (USE_MOCK && MOCK_USERS[role]) {
         setUser(MOCK_USERS[role]);
       }
     },
     [],
   );
+
+  const updateUserImage = useCallback((url) => {
+    setUser(prev => {
+      if (!prev) return null;
+      const updated = { ...prev, avatar: url };
+      localStorage.setItem('ims_user', JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!token || USE_MOCK) return;
+    
+    const syncProfile = async () => {
+      try {
+        if (user?.role === ROLES.TEACHER) {
+          const raw = await apiClient.get('/instructor/profile');
+          if (raw && raw.profileImage) {
+            setUser(prev => {
+              if (!prev) return null;
+              const updated = { ...prev, avatar: raw.profileImage, name: raw.userId?.name || prev.name };
+              localStorage.setItem('ims_user', JSON.stringify(updated));
+              return updated;
+            });
+          }
+        }
+      } catch (err) {
+        console.error('Failed to sync user profile:', err);
+      }
+    };
+
+    syncProfile();
+  }, [token, user?.role]);
 
   const isAuthenticated = !!user && !!token;
   const role = user?.role || null;
@@ -76,8 +131,9 @@ export function AuthProvider({ children }) {
       login,
       logout,
       switchRole,
+      updateUserImage,
     }),
-    [user, token, role, isAuthenticated, login, logout, switchRole],
+    [user, token, role, isAuthenticated, login, logout, switchRole, updateUserImage],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

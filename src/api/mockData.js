@@ -13,14 +13,9 @@ export const mockTeachers = [
 
 // ── Students ──
 export const mockStudents = [
-  { id: 'student-001', name: 'Anika Patel', email: 'anika.p@ims.dev', batchId: 'batch-001', batchName: 'Cohort Alpha 2026', rank: 1, totalMarks: 92.4, attendancePercent: 96, onTimePercent: 88, status: 'active', joinedAt: '2026-01-10T10:00:00Z' },
-  { id: 'student-002', name: 'Carlos Rivera', email: 'carlos.r@ims.dev', batchId: 'batch-001', batchName: 'Cohort Alpha 2026', rank: 2, totalMarks: 89.1, attendancePercent: 92, onTimePercent: 95, status: 'active', joinedAt: '2026-01-10T10:00:00Z' },
-  { id: 'student-003', name: 'Emily Zhang', email: 'emily.z@ims.dev', batchId: 'batch-001', batchName: 'Cohort Alpha 2026', rank: 3, totalMarks: 87.6, attendancePercent: 100, onTimePercent: 82, status: 'active', joinedAt: '2026-01-10T10:00:00Z' },
-  { id: 'student-004', name: 'David Okafor', email: 'david.o@ims.dev', batchId: 'batch-001', batchName: 'Cohort Alpha 2026', rank: 4, totalMarks: 85.3, attendancePercent: 88, onTimePercent: 90, status: 'active', joinedAt: '2026-01-10T10:00:00Z' },
-  { id: 'student-005', name: 'Sophie Martin', email: 'sophie.m@ims.dev', batchId: 'batch-002', batchName: 'Cohort Beta 2026', rank: 1, totalMarks: 94.2, attendancePercent: 98, onTimePercent: 100, status: 'active', joinedAt: '2026-03-01T10:00:00Z' },
-  { id: 'student-006', name: 'Raj Kapoor', email: 'raj.k@ims.dev', batchId: 'batch-002', batchName: 'Cohort Beta 2026', rank: 2, totalMarks: 81.0, attendancePercent: 85, onTimePercent: 75, status: 'active', joinedAt: '2026-03-01T10:00:00Z' },
-  { id: 'student-007', name: 'Lina Novak', email: 'lina.n@ims.dev', batchId: 'batch-001', batchName: 'Cohort Alpha 2026', rank: 5, totalMarks: 78.9, attendancePercent: 82, onTimePercent: 70, status: 'active', joinedAt: '2026-01-10T10:00:00Z' },
-  { id: 'student-008', name: 'Chen Wei', email: 'chen.w@ims.dev', batchId: 'batch-001', batchName: 'Cohort Alpha 2026', rank: 6, totalMarks: 76.5, attendancePercent: 90, onTimePercent: 85, status: 'active', joinedAt: '2026-01-10T10:00:00Z' },
+  { id: 'student-001', name: 'Tunde Balogun', email: 'tunde.balogun@ims-nexoresha.com', batchId: 'batch-001', batchName: 'Cohort Alpha 2026', rank: 1, totalMarks: 92.4, attendancePercent: 96, onTimePercent: 88, status: 'active', joinedAt: '2026-01-10T10:00:00Z' },
+  { id: 'student-002', name: 'Fola Akin', email: 'fola.akin@ims-nexoresha.com', batchId: 'batch-001', batchName: 'Cohort Alpha 2026', rank: 2, totalMarks: 89.1, attendancePercent: 92, onTimePercent: 95, status: 'active', joinedAt: '2026-01-10T10:00:00Z' },
+  { id: 'student-003', name: 'Grace Mensah', email: 'grace.mensah@ims-nexoresha.com', batchId: 'batch-001', batchName: 'Cohort Alpha 2026', rank: 3, totalMarks: 87.6, attendancePercent: 100, onTimePercent: 82, status: 'active', joinedAt: '2026-01-10T10:00:00Z' },
 ];
 
 // ── Batches ──

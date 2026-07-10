@@ -1,8 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import styles from './Tabs.module.css';
 
 export default function Tabs({ tabs = [], defaultTab = 0, className = '' }) {
   const [activeIndex, setActiveIndex] = useState(defaultTab);
+
+  useEffect(() => {
+    setActiveIndex(defaultTab);
+  }, [defaultTab]);
 
   return (
     <div className={`${styles.tabs} ${className}`}>
@@ -20,7 +24,14 @@ export default function Tabs({ tabs = [], defaultTab = 0, className = '' }) {
         ))}
       </div>
       <div className={styles.tabPanel} role="tabpanel">
-        {tabs[activeIndex]?.content}
+        {tabs.map((tab, i) => (
+          <div
+            key={tab.label}
+            style={{ display: i === activeIndex ? 'block' : 'none' }}
+          >
+            {tab.content}
+          </div>
+        ))}
       </div>
     </div>
   );

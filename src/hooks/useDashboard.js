@@ -17,6 +17,13 @@ export function useTeacherDashboard() {
   });
 }
 
+export function useTeacherDashboardStats() {
+  return useQuery({
+    queryKey: ['teacherDashboardStats'],
+    queryFn: teacherApi.getTeacherDashboardStats,
+  });
+}
+
 export function useStudentDashboard() {
   return useQuery({
     queryKey: ['studentDashboard'],

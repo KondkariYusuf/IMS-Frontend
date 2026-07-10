@@ -6,7 +6,7 @@
  * to `return apiClient.get('/path')` — no component changes needed.
  */
 
-export const USE_MOCK = true;
+export const USE_MOCK = false;
 
 /**
  * Simulate network delay

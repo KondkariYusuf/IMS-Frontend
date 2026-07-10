@@ -3,7 +3,7 @@ import {
   mockStudentDashboard, mockMarksHistory, mockAssignments,
   mockTopics, mockNotifications, mockStudents, mockStudentMetrics,
 } from './mockData';
-// import apiClient from './apiClient';
+import apiClient from './apiClient';
 
 // ── Dashboard ──
 export async function getStudentDashboard() {
@@ -61,13 +61,30 @@ export async function getCurriculum() {
 }
 
 // ── Notifications ──
-export async function getNotifications() {
-  // Real: return apiClient.get('/student/notifications');
+export async function getNotifications(studentId) {
+  if (!USE_MOCK) {
+    return apiClient.get('/students/notifications', {
+      params: { studentId }
+    });
+  }
   return mockResponse(mockNotifications);
 }
 
-export async function markNotificationRead(id) {
-  // Real: return apiClient.patch(`/student/notifications/${id}/read`);
+export async function markNotificationRead(id, studentId) {
+  if (!USE_MOCK) {
+    return apiClient.patch(`/students/notifications/${id}/read`, {}, {
+      params: { studentId }
+    });
+  }
+  return mockResponse({ success: true });
+}
+
+export async function markAllNotificationsRead(studentId) {
+  if (!USE_MOCK) {
+    return apiClient.patch('/students/notifications/read-all', {}, {
+      params: { studentId }
+    });
+  }
   return mockResponse({ success: true });
 }
 
