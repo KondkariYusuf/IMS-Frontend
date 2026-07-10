@@ -40,6 +40,7 @@ export const NAV_ITEMS = {
     { label: 'Teachers', path: '/admin/teachers', icon: 'GraduationCap' },
     { label: 'Students', path: '/admin/students', icon: 'Users' },
     { label: 'Batches', path: '/admin/batches', icon: 'Layers' },
+    { label: 'Learning Flow', path: '/admin/learning', icon: 'BookOpenCheck' },
     { label: 'Mark Overrides', path: '/admin/mark-overrides', icon: 'PenTool' },
     { label: 'Audit Log', path: '/admin/audit-log', icon: 'ScrollText' },
   ],
