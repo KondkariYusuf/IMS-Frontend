@@ -1,15 +1,19 @@
-import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import Tabs from '../../components/common/Tabs';
 import TopicList from '../../components/teacher/TopicList';
 import LectureList from '../../components/teacher/LectureList';
-import { AttendanceResultTable, AttendanceCSVUpload } from '../../components/teacher/AttendanceUpload';
-import { QuizResultTable, QuizCSVUpload } from '../../components/teacher/QuizUpload';
+import CourseList from '../../components/teacher/CourseList';
+import { AttendanceCSVUpload } from '../../components/teacher/AttendanceUpload';
+import { QuizCSVUpload } from '../../components/teacher/QuizUpload';
 
 export default function TeacherBatchDetail() {
   const { id } = useParams();
   
   const tabs = [
+    {
+      label: 'Courses',
+      content: <CourseList batchId={id} />
+    },
     {
       label: 'Topics & Materials',
       content: <TopicList batchId={id} />
@@ -20,26 +24,19 @@ export default function TeacherBatchDetail() {
     },
     {
       label: 'Attendance',
-      content: (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
-          <AttendanceCSVUpload />
-          <AttendanceResultTable />
-        </div>
-      )
+      content: <AttendanceCSVUpload batchId={id} />
     },
     {
       label: 'Quizzes',
-      content: (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
-          <QuizCSVUpload />
-          <QuizResultTable />
-        </div>
-      )
+      content: <QuizCSVUpload batchId={id} />
     }
   ];
 
   return (
-    <div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
+      <h2 style={{ fontSize: 'var(--text-xl)', fontWeight: 'var(--font-black)', marginBottom: 'var(--space-xs)' }}>
+        Batch Management
+      </h2>
       <Tabs tabs={tabs} />
     </div>
   );

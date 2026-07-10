@@ -42,7 +42,11 @@ export default function Topbar({ title }) {
           className={styles.userMenu}
           onClick={() => setShowLogout(!showLogout)}
         >
-          <Avatar name={user?.name} size="sm" />
+          <Avatar
+            name={user?.name}
+            src={user?.avatar ? (user.avatar.startsWith('http') ? user.avatar : `http://localhost:4000/${user.avatar}`) : null}
+            size="sm"
+          />
           <span className={styles.userName}>{user?.name}</span>
           <RoleBadge role={role} />
         </div>

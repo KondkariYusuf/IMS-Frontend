@@ -25,6 +25,22 @@ export function useUpdateLectureStatus() {
   });
 }
 
+export function useUpdateLecture() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ batchId, lectureId, data }) => teacherApi.updateLecture(batchId, lectureId, data),
+    onSuccess: (_, { batchId }) => queryClient.invalidateQueries({ queryKey: ['lectures', batchId] }),
+  });
+}
+
+export function useDeleteLecture() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ batchId, lectureId }) => teacherApi.deleteLecture(batchId, lectureId),
+    onSuccess: (_, { batchId }) => queryClient.invalidateQueries({ queryKey: ['lectures', batchId] }),
+  });
+}
+
 export function useLectureSummary(batchId, lectureId) {
   return useQuery({
     queryKey: ['lectureSummary', batchId, lectureId],
@@ -32,3 +48,4 @@ export function useLectureSummary(batchId, lectureId) {
     enabled: !!batchId && !!lectureId,
   });
 }
+

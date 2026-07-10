@@ -24,3 +24,34 @@ export function useReorderTopics() {
     onSuccess: (_, { batchId }) => queryClient.invalidateQueries({ queryKey: ['topics', batchId] }),
   });
 }
+
+export function useUpdateTopic() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ batchId, topicId, data }) => teacherApi.updateTopic(batchId, topicId, data),
+    onSuccess: (_, { batchId }) => queryClient.invalidateQueries({ queryKey: ['topics', batchId] }),
+  });
+}
+
+export function useDeleteTopic() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ batchId, topicId }) => teacherApi.deleteTopic(batchId, topicId),
+    onSuccess: (_, { batchId }) => queryClient.invalidateQueries({ queryKey: ['topics', batchId] }),
+  });
+}
+export function useUploadTopicNotes() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ batchId, topicId, formData }) => teacherApi.uploadTopicNotes(batchId, topicId, formData),
+    onSuccess: (_, { batchId }) => queryClient.invalidateQueries({ queryKey: ['topics', batchId] }),
+  });
+}
+
+export function useDeleteTopicNote() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ batchId, topicId, fileId }) => teacherApi.deleteTopicNote(batchId, topicId, fileId),
+    onSuccess: (_, { batchId }) => queryClient.invalidateQueries({ queryKey: ['topics', batchId] }),
+  });
+}
