@@ -17,14 +17,25 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminTeachers from './pages/admin/AdminTeachers';
 import AdminStudents from './pages/admin/AdminStudents';
 import AdminBatches from './pages/admin/AdminBatches';
+import AdminMarks from './pages/admin/AdminMarks';
 import AdminAuditLog from './pages/admin/AdminAuditLog';
 
 // Teacher Pages
 import TeacherDashboard from './pages/teacher/TeacherDashboard';
 import TeacherBatchDetail from './pages/teacher/TeacherBatchDetail';
+import TeacherProfile from './pages/teacher/TeacherProfile';
+import TeacherStudents from './pages/teacher/TeacherStudents';
+import TeacherBatches from './pages/teacher/TeacherBatches';
 
 // Student Pages
 import StudentDashboard from './pages/student/StudentDashboard';
+import StudentMarksHistory from './pages/student/StudentMarksHistory';
+import StudentAssignmentsPage from './pages/student/StudentAssignmentsPage';
+import StudentCurriculumPage from './pages/student/StudentCurriculumPage';
+import StudentQuizPage from './pages/student/StudentQuizPage';
+import StudentPortfolioPage from './pages/student/StudentPortfolioPage';
+import StudentProfilePage from './pages/student/StudentProfilePage';
+import StudentLecturesPage from './pages/student/StudentLecturesPage';
 
 // Recruiter Pages
 import RecruiterView from './pages/recruiter/RecruiterView';
@@ -49,18 +60,29 @@ export default function App() {
                   <Route path="/admin/teachers" element={<AdminTeachers />} />
                   <Route path="/admin/students" element={<AdminStudents />} />
                   <Route path="/admin/batches" element={<AdminBatches />} />
+                  <Route path="/admin/marks" element={<AdminMarks />} />
                   <Route path="/admin/audit-log" element={<AdminAuditLog />} />
                 </Route>
 
                 {/* Teacher Routes */}
                 <Route element={<RoleRoute allowedRoles={[ROLES.TEACHER]} />}>
                   <Route path="/teacher" element={<TeacherDashboard />} />
+                  <Route path="/teacher/batches" element={<TeacherBatches />} />
                   <Route path="/teacher/batches/:id" element={<TeacherBatchDetail />} />
+                  <Route path="/teacher/students" element={<TeacherStudents />} />
+                  <Route path="/teacher/profile" element={<TeacherProfile />} />
                 </Route>
 
                 {/* Student Routes */}
                 <Route element={<RoleRoute allowedRoles={[ROLES.STUDENT]} />}>
                   <Route path="/student" element={<StudentDashboard />} />
+                  <Route path="/student/marks-history" element={<StudentMarksHistory />} />
+                  <Route path="/student/assignments" element={<StudentAssignmentsPage />} />
+                  <Route path="/student/curriculum" element={<StudentCurriculumPage />} />
+                  <Route path="/student/lectures" element={<StudentLecturesPage />} />
+                  <Route path="/student/quiz" element={<StudentQuizPage />} />
+                  <Route path="/student/portfolio" element={<StudentPortfolioPage />} />
+                  <Route path="/student/profile" element={<StudentProfilePage />} />
                 </Route>
 
                 {/* Fallback */}

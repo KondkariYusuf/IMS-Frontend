@@ -2,6 +2,7 @@ import { mockLectures } from '../../api/mockData';
 import Card from '../common/Card';
 import { formatDateTime } from '../../utils/formatters';
 import Badge from '../common/Badge';
+import Button from '../common/Button';
 
 export default function StudentUpcomingLectures({ batchId }) {
   const upcoming = mockLectures
@@ -15,18 +16,22 @@ export default function StudentUpcomingLectures({ batchId }) {
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
           {upcoming.map((lecture) => (
-            <div key={lecture.id} style={{
+            <div key={lecture.id} className="student-block-hover" style={{
               display: 'flex', justifyContent: 'space-between', alignItems: 'center',
               padding: 'var(--space-sm) var(--space-md)',
-              border: '2px solid var(--color-neutral)',
             }}>
               <div>
                 <div style={{ fontWeight: 'var(--font-bold)', fontSize: 'var(--text-sm)' }}>{lecture.title}</div>
                 <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-secondary)' }}>
-                  {formatDateTime(lecture.date)}
+                  {formatDateTime(lecture.date)} • Instructor: {lecture.teacherName || 'TBA'}
                 </div>
               </div>
-              <Badge variant="info">Scheduled</Badge>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)' }}>
+                <Badge variant="info" className="badge-glow">Scheduled</Badge>
+                <Button variant="primary" size="sm" onClick={() => window.open(lecture.joinUrl || '#', '_blank')}>
+                  Attend
+                </Button>
+              </div>
             </div>
           ))}
         </div>

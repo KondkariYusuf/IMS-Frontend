@@ -20,11 +20,13 @@ export default function StudentDashboardStats({ stats }) {
         trend={2.5}
         trendLabel="vs last week"
         accent
+        className="student-block-hover"
       />
       <StatCard
         label="Batch Rank"
         value={`${data.rank} / ${data.totalStudents}`}
         icon={Award}
+        className="student-block-hover"
       />
       <StatCard
         label="Attendance"
@@ -32,11 +34,13 @@ export default function StudentDashboardStats({ stats }) {
         icon={Activity}
         trend={data.attendancePercent >= 80 ? 1 : -1}
         trendLabel={data.attendancePercent >= 80 ? 'Good' : 'Needs attention'}
+        className="student-block-hover"
       />
       <StatCard
         label="Up Next"
         value={data.nextLecture}
         icon={CalendarDays}
+        className="student-block-hover"
       />
     </div>
   );
