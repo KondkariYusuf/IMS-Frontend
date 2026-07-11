@@ -17,7 +17,9 @@ export default function RoleSwitcher() {
       [ROLES.TEACHER]: '/teacher',
       [ROLES.STUDENT]: '/student',
     };
-    navigate(paths[newRole] || '/');
+    // Use window.location.href to force a full page reload so the new role is 
+    // initialized freshly from localStorage, avoiding any context race conditions
+    window.location.href = paths[newRole] || '/';
   };
 
   return (

@@ -13,14 +13,9 @@ export const mockTeachers = [
 
 // ── Students ──
 export const mockStudents = [
-  { id: 'student-001', name: 'Anika Patel', email: 'anika.p@ims.dev', batchId: 'batch-001', batchName: 'Cohort Alpha 2026', rank: 1, totalMarks: 92.4, attendancePercent: 96, onTimePercent: 88, status: 'active', joinedAt: '2026-01-10T10:00:00Z' },
-  { id: 'student-002', name: 'Carlos Rivera', email: 'carlos.r@ims.dev', batchId: 'batch-001', batchName: 'Cohort Alpha 2026', rank: 2, totalMarks: 89.1, attendancePercent: 92, onTimePercent: 95, status: 'active', joinedAt: '2026-01-10T10:00:00Z' },
-  { id: 'student-003', name: 'Emily Zhang', email: 'emily.z@ims.dev', batchId: 'batch-001', batchName: 'Cohort Alpha 2026', rank: 3, totalMarks: 87.6, attendancePercent: 100, onTimePercent: 82, status: 'active', joinedAt: '2026-01-10T10:00:00Z' },
-  { id: 'student-004', name: 'David Okafor', email: 'david.o@ims.dev', batchId: 'batch-001', batchName: 'Cohort Alpha 2026', rank: 4, totalMarks: 85.3, attendancePercent: 88, onTimePercent: 90, status: 'active', joinedAt: '2026-01-10T10:00:00Z' },
-  { id: 'student-005', name: 'Sophie Martin', email: 'sophie.m@ims.dev', batchId: 'batch-002', batchName: 'Cohort Beta 2026', rank: 1, totalMarks: 94.2, attendancePercent: 98, onTimePercent: 100, status: 'active', joinedAt: '2026-03-01T10:00:00Z' },
-  { id: 'student-006', name: 'Raj Kapoor', email: 'raj.k@ims.dev', batchId: 'batch-002', batchName: 'Cohort Beta 2026', rank: 2, totalMarks: 81.0, attendancePercent: 85, onTimePercent: 75, status: 'active', joinedAt: '2026-03-01T10:00:00Z' },
-  { id: 'student-007', name: 'Lina Novak', email: 'lina.n@ims.dev', batchId: 'batch-001', batchName: 'Cohort Alpha 2026', rank: 5, totalMarks: 78.9, attendancePercent: 82, onTimePercent: 70, status: 'active', joinedAt: '2026-01-10T10:00:00Z' },
-  { id: 'student-008', name: 'Chen Wei', email: 'chen.w@ims.dev', batchId: 'batch-001', batchName: 'Cohort Alpha 2026', rank: 6, totalMarks: 76.5, attendancePercent: 90, onTimePercent: 85, status: 'active', joinedAt: '2026-01-10T10:00:00Z' },
+  { id: 'student-001', name: 'Tunde Balogun', email: 'tunde.balogun@ims-nexoresha.com', batchId: 'batch-001', batchName: 'Cohort Alpha 2026', rank: 1, totalMarks: 92.4, attendancePercent: 96, onTimePercent: 88, status: 'active', joinedAt: '2026-01-10T10:00:00Z' },
+  { id: 'student-002', name: 'Fola Akin', email: 'fola.akin@ims-nexoresha.com', batchId: 'batch-001', batchName: 'Cohort Alpha 2026', rank: 2, totalMarks: 89.1, attendancePercent: 92, onTimePercent: 95, status: 'active', joinedAt: '2026-01-10T10:00:00Z' },
+  { id: 'student-003', name: 'Grace Mensah', email: 'grace.mensah@ims-nexoresha.com', batchId: 'batch-001', batchName: 'Cohort Alpha 2026', rank: 3, totalMarks: 87.6, attendancePercent: 100, onTimePercent: 82, status: 'active', joinedAt: '2026-01-10T10:00:00Z' },
 ];
 
 // ── Batches ──
@@ -60,13 +55,13 @@ export const mockTopics = [
 
 // ── Lectures ──
 export const mockLectures = [
-  { id: 'lec-001', batchId: 'batch-001', topicId: 'topic-001', title: 'Intro to HTML', date: '2026-01-12T09:00:00Z', status: 'completed', attendanceCount: 6, avgQuizScore: 85.2, avgAssignmentScore: 78.5 },
-  { id: 'lec-002', batchId: 'batch-001', topicId: 'topic-001', title: 'CSS Box Model & Layouts', date: '2026-01-14T09:00:00Z', status: 'completed', attendanceCount: 5, avgQuizScore: 72.0, avgAssignmentScore: 80.1 },
-  { id: 'lec-003', batchId: 'batch-001', topicId: 'topic-002', title: 'Variables, Types & Functions', date: '2026-01-19T09:00:00Z', status: 'completed', attendanceCount: 6, avgQuizScore: 90.5, avgAssignmentScore: 85.3 },
-  { id: 'lec-004', batchId: 'batch-001', topicId: 'topic-002', title: 'DOM Manipulation', date: '2026-01-21T09:00:00Z', status: 'completed', attendanceCount: 5, avgQuizScore: 68.0, avgAssignmentScore: 72.0 },
-  { id: 'lec-005', batchId: 'batch-001', topicId: 'topic-003', title: 'React Components & JSX', date: '2026-02-02T09:00:00Z', status: 'in_progress', attendanceCount: null, avgQuizScore: null, avgAssignmentScore: null },
-  { id: 'lec-006', batchId: 'batch-001', topicId: 'topic-003', title: 'State & Props', date: '2026-02-04T09:00:00Z', status: 'scheduled', attendanceCount: null, avgQuizScore: null, avgAssignmentScore: null },
-  { id: 'lec-007', batchId: 'batch-001', topicId: 'topic-003', title: 'Hooks Deep Dive', date: '2026-02-06T09:00:00Z', status: 'scheduled', attendanceCount: null, avgQuizScore: null, avgAssignmentScore: null },
+  { id: 'lec-001', batchId: 'batch-001', topicId: 'topic-001', title: 'Intro to HTML', date: '2026-01-12T09:00:00Z', status: 'completed', attendanceCount: 6, avgQuizScore: 85.2, avgAssignmentScore: 78.5, teacherName: 'Marcus Johnson' },
+  { id: 'lec-002', batchId: 'batch-001', topicId: 'topic-001', title: 'CSS Box Model & Layouts', date: '2026-01-14T09:00:00Z', status: 'completed', attendanceCount: 5, avgQuizScore: 72.0, avgAssignmentScore: 80.1, teacherName: 'Marcus Johnson' },
+  { id: 'lec-003', batchId: 'batch-001', topicId: 'topic-002', title: 'Variables, Types & Functions', date: '2026-01-19T09:00:00Z', status: 'completed', attendanceCount: 6, avgQuizScore: 90.5, avgAssignmentScore: 85.3, teacherName: 'Marcus Johnson' },
+  { id: 'lec-004', batchId: 'batch-001', topicId: 'topic-002', title: 'DOM Manipulation', date: '2026-01-21T09:00:00Z', status: 'completed', attendanceCount: 5, avgQuizScore: 68.0, avgAssignmentScore: 72.0, teacherName: 'Marcus Johnson' },
+  { id: 'lec-005', batchId: 'batch-001', topicId: 'topic-003', title: 'React Components & JSX', date: '2026-02-02T09:00:00Z', status: 'in_progress', attendanceCount: null, avgQuizScore: null, avgAssignmentScore: null, teacherName: 'Marcus Johnson' },
+  { id: 'lec-006', batchId: 'batch-001', topicId: 'topic-003', title: 'State & Props', date: '2026-02-04T09:00:00Z', status: 'scheduled', attendanceCount: null, avgQuizScore: null, avgAssignmentScore: null, teacherName: 'Marcus Johnson' },
+  { id: 'lec-007', batchId: 'batch-001', topicId: 'topic-003', title: 'Hooks Deep Dive', date: '2026-02-06T09:00:00Z', status: 'scheduled', attendanceCount: null, avgQuizScore: null, avgAssignmentScore: null, teacherName: 'Marcus Johnson' },
 ];
 
 // ── Assignments ──
@@ -130,9 +125,9 @@ export const mockAuditLog = [
 
 // ── Notifications ──
 export const mockNotifications = [
-  { id: 'notif-001', type: 'assignment', title: 'New Assignment Posted', message: 'React Component Library — due Feb 10', read: false, createdAt: '2026-02-02T10:00:00Z', link: '/student/assignments/asgn-005' },
-  { id: 'notif-002', type: 'review', title: 'Assignment Reviewed', message: 'CSS Grid Dashboard scored 72/100', read: false, createdAt: '2026-01-22T09:00:00Z', link: '/student/assignments/asgn-002' },
-  { id: 'notif-003', type: 'lecture', title: 'Upcoming Lecture', message: 'State & Props — Feb 4 at 9:00 AM', read: true, createdAt: '2026-02-03T08:00:00Z', link: '/student/curriculum' },
+  { id: 'notif-001', type: 'assignment', title: 'New Assignment Posted', message: 'React Component Library — due Feb 10', read: false, createdAt: '2026-02-02T10:00:00Z', link: '/student/assignments' },
+  { id: 'notif-002', type: 'review', title: 'Assignment Reviewed', message: 'CSS Grid Dashboard scored 72/100', read: false, createdAt: '2026-01-22T09:00:00Z', link: '/student/assignments' },
+  { id: 'notif-003', type: 'lecture', title: 'Upcoming Lecture', message: 'State & Props — Feb 4 at 9:00 AM', read: true, createdAt: '2026-02-03T08:00:00Z', link: '/student/lectures' },
   { id: 'notif-004', type: 'mark', title: 'Bonus Mark Added', message: 'You received +2 bonus marks for early submission', read: true, createdAt: '2026-01-25T14:05:00Z', link: '/student/marks-history' },
 ];
 
