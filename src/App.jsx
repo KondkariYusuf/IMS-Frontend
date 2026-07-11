@@ -16,6 +16,7 @@ import { ROLES } from './utils/constants';
 
 // Auth pages
 import Login from './pages/auth/Login';
+import ForgotPassword from './pages/auth/ForgotPassword';
 import Unauthorized from './pages/auth/Unauthorized';
 
 // Admin pages
@@ -48,6 +49,11 @@ export default function App() {
                 <Route path="/login" element={<Login />} />
 
                 <Route
+                  path="/forgot-password"
+                  element={<ForgotPassword />}
+                />
+
+                <Route
                   path="/unauthorized"
                   element={<Unauthorized />}
                 />
@@ -59,41 +65,33 @@ export default function App() {
 
                 <Route
                   element={
-                    <RoleRoute
-                      allowedRoles={[ROLES.ADMIN]}
-                    />
+                    <RoleRoute allowedRoles={[ROLES.ADMIN]} />
                   }
                 >
                   <Route
                     path="/admin"
                     element={<AdminDashboard />}
                   />
-
                   <Route
                     path="/admin/teachers"
                     element={<AdminTeachers />}
                   />
-
                   <Route
                     path="/admin/students"
                     element={<AdminStudents />}
                   />
-
                   <Route
                     path="/admin/batches"
                     element={<AdminBatches />}
                   />
-
                   <Route
                     path="/admin/learning"
                     element={<AdminLearningFlow />}
                   />
-
                   <Route
                     path="/admin/mark-overrides"
                     element={<AdminMarkOverrides />}
                   />
-
                   <Route
                     path="/admin/audit-log"
                     element={<AdminAuditLog />}
@@ -102,16 +100,13 @@ export default function App() {
 
                 <Route
                   element={
-                    <RoleRoute
-                      allowedRoles={[ROLES.TEACHER]}
-                    />
+                    <RoleRoute allowedRoles={[ROLES.TEACHER]} />
                   }
                 >
                   <Route
                     path="/teacher"
                     element={<TeacherDashboard />}
                   />
-
                   <Route
                     path="/teacher/batches/:id"
                     element={<TeacherBatchDetail />}
@@ -120,9 +115,7 @@ export default function App() {
 
                 <Route
                   element={
-                    <RoleRoute
-                      allowedRoles={[ROLES.STUDENT]}
-                    />
+                    <RoleRoute allowedRoles={[ROLES.STUDENT]} />
                   }
                 >
                   <Route
