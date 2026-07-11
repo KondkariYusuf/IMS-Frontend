@@ -17,7 +17,7 @@ export default function StudentTopicList({ batchId }) {
         {topics.map((topic) => {
           const isExpanded = !!expanded[topic.id];
           return (
-            <div key={topic.id} style={{ border: '2px solid var(--color-ink)', backgroundColor: 'var(--color-surface)' }}>
+            <div key={topic.id} className="student-block-hover" style={{ border: '2px solid var(--color-ink)', backgroundColor: 'var(--color-surface)' }}>
               <div
                 onClick={() => toggle(topic.id)}
                 style={{

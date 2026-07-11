@@ -55,13 +55,13 @@ export const mockTopics = [
 
 // ── Lectures ──
 export const mockLectures = [
-  { id: 'lec-001', batchId: 'batch-001', topicId: 'topic-001', title: 'Intro to HTML', date: '2026-01-12T09:00:00Z', status: 'completed', attendanceCount: 6, avgQuizScore: 85.2, avgAssignmentScore: 78.5 },
-  { id: 'lec-002', batchId: 'batch-001', topicId: 'topic-001', title: 'CSS Box Model & Layouts', date: '2026-01-14T09:00:00Z', status: 'completed', attendanceCount: 5, avgQuizScore: 72.0, avgAssignmentScore: 80.1 },
-  { id: 'lec-003', batchId: 'batch-001', topicId: 'topic-002', title: 'Variables, Types & Functions', date: '2026-01-19T09:00:00Z', status: 'completed', attendanceCount: 6, avgQuizScore: 90.5, avgAssignmentScore: 85.3 },
-  { id: 'lec-004', batchId: 'batch-001', topicId: 'topic-002', title: 'DOM Manipulation', date: '2026-01-21T09:00:00Z', status: 'completed', attendanceCount: 5, avgQuizScore: 68.0, avgAssignmentScore: 72.0 },
-  { id: 'lec-005', batchId: 'batch-001', topicId: 'topic-003', title: 'React Components & JSX', date: '2026-02-02T09:00:00Z', status: 'in_progress', attendanceCount: null, avgQuizScore: null, avgAssignmentScore: null },
-  { id: 'lec-006', batchId: 'batch-001', topicId: 'topic-003', title: 'State & Props', date: '2026-02-04T09:00:00Z', status: 'scheduled', attendanceCount: null, avgQuizScore: null, avgAssignmentScore: null },
-  { id: 'lec-007', batchId: 'batch-001', topicId: 'topic-003', title: 'Hooks Deep Dive', date: '2026-02-06T09:00:00Z', status: 'scheduled', attendanceCount: null, avgQuizScore: null, avgAssignmentScore: null },
+  { id: 'lec-001', batchId: 'batch-001', topicId: 'topic-001', title: 'Intro to HTML', date: '2026-01-12T09:00:00Z', status: 'completed', attendanceCount: 6, avgQuizScore: 85.2, avgAssignmentScore: 78.5, teacherName: 'Marcus Johnson' },
+  { id: 'lec-002', batchId: 'batch-001', topicId: 'topic-001', title: 'CSS Box Model & Layouts', date: '2026-01-14T09:00:00Z', status: 'completed', attendanceCount: 5, avgQuizScore: 72.0, avgAssignmentScore: 80.1, teacherName: 'Marcus Johnson' },
+  { id: 'lec-003', batchId: 'batch-001', topicId: 'topic-002', title: 'Variables, Types & Functions', date: '2026-01-19T09:00:00Z', status: 'completed', attendanceCount: 6, avgQuizScore: 90.5, avgAssignmentScore: 85.3, teacherName: 'Marcus Johnson' },
+  { id: 'lec-004', batchId: 'batch-001', topicId: 'topic-002', title: 'DOM Manipulation', date: '2026-01-21T09:00:00Z', status: 'completed', attendanceCount: 5, avgQuizScore: 68.0, avgAssignmentScore: 72.0, teacherName: 'Marcus Johnson' },
+  { id: 'lec-005', batchId: 'batch-001', topicId: 'topic-003', title: 'React Components & JSX', date: '2026-02-02T09:00:00Z', status: 'in_progress', attendanceCount: null, avgQuizScore: null, avgAssignmentScore: null, teacherName: 'Marcus Johnson' },
+  { id: 'lec-006', batchId: 'batch-001', topicId: 'topic-003', title: 'State & Props', date: '2026-02-04T09:00:00Z', status: 'scheduled', attendanceCount: null, avgQuizScore: null, avgAssignmentScore: null, teacherName: 'Marcus Johnson' },
+  { id: 'lec-007', batchId: 'batch-001', topicId: 'topic-003', title: 'Hooks Deep Dive', date: '2026-02-06T09:00:00Z', status: 'scheduled', attendanceCount: null, avgQuizScore: null, avgAssignmentScore: null, teacherName: 'Marcus Johnson' },
 ];
 
 // ── Assignments ──
@@ -125,9 +125,9 @@ export const mockAuditLog = [
 
 // ── Notifications ──
 export const mockNotifications = [
-  { id: 'notif-001', type: 'assignment', title: 'New Assignment Posted', message: 'React Component Library — due Feb 10', read: false, createdAt: '2026-02-02T10:00:00Z', link: '/student/assignments/asgn-005' },
-  { id: 'notif-002', type: 'review', title: 'Assignment Reviewed', message: 'CSS Grid Dashboard scored 72/100', read: false, createdAt: '2026-01-22T09:00:00Z', link: '/student/assignments/asgn-002' },
-  { id: 'notif-003', type: 'lecture', title: 'Upcoming Lecture', message: 'State & Props — Feb 4 at 9:00 AM', read: true, createdAt: '2026-02-03T08:00:00Z', link: '/student/curriculum' },
+  { id: 'notif-001', type: 'assignment', title: 'New Assignment Posted', message: 'React Component Library — due Feb 10', read: false, createdAt: '2026-02-02T10:00:00Z', link: '/student/assignments' },
+  { id: 'notif-002', type: 'review', title: 'Assignment Reviewed', message: 'CSS Grid Dashboard scored 72/100', read: false, createdAt: '2026-01-22T09:00:00Z', link: '/student/assignments' },
+  { id: 'notif-003', type: 'lecture', title: 'Upcoming Lecture', message: 'State & Props — Feb 4 at 9:00 AM', read: true, createdAt: '2026-02-03T08:00:00Z', link: '/student/lectures' },
   { id: 'notif-004', type: 'mark', title: 'Bonus Mark Added', message: 'You received +2 bonus marks for early submission', read: true, createdAt: '2026-01-25T14:05:00Z', link: '/student/marks-history' },
 ];
 

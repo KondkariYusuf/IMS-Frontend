@@ -36,6 +36,13 @@ import TeacherBatches from './pages/teacher/TeacherBatches';
 
 // Student pages
 import StudentDashboard from './pages/student/StudentDashboard';
+import StudentMarksHistory from './pages/student/StudentMarksHistory';
+import StudentAssignmentsPage from './pages/student/StudentAssignmentsPage';
+import StudentCurriculumPage from './pages/student/StudentCurriculumPage';
+import StudentQuizPage from './pages/student/StudentQuizPage';
+import StudentPortfolioPage from './pages/student/StudentPortfolioPage';
+import StudentProfilePage from './pages/student/StudentProfilePage';
+import StudentLecturesPage from './pages/student/StudentLecturesPage';
 
 // Recruiter pages
 import RecruiterView from './pages/recruiter/RecruiterView';
@@ -49,59 +56,20 @@ export default function App() {
             <ToastProvider>
               <Routes>
                 <Route path="/login" element={<Login />} />
+                <Route path="/unauthorized" element={<Unauthorized />} />
+                <Route path="/recruiter/:uuid" element={<RecruiterView />} />
 
-                <Route
-                  path="/unauthorized"
-                  element={<Unauthorized />}
-                />
-
-                <Route
-                  path="/recruiter/:uuid"
-                  element={<RecruiterView />}
-                />
-
-                <Route
-                  element={
-                    <RoleRoute
-                      allowedRoles={[ROLES.ADMIN]}
-                    />
-                  }
-                >
-                  <Route
-                    path="/admin"
-                    element={<AdminDashboard />}
-                  />
-
-                  <Route
-                    path="/admin/teachers"
-                    element={<AdminTeachers />}
-                  />
-
-                  <Route
-                    path="/admin/students"
-                    element={<AdminStudents />}
-                  />
-
-                  <Route
-                    path="/admin/batches"
-                    element={<AdminBatches />}
-                  />
-
-                  <Route
-                    path="/admin/learning"
-                    element={<AdminLearningFlow />}
-                  />
-
-                  <Route
-                    path="/admin/mark-overrides"
-                    element={<AdminMarkOverrides />}
-                  />
-
-                  <Route
-                    path="/admin/audit-log"
-                    element={<AdminAuditLog />}
-                  />
+                {/* Admin Routes */}
+                <Route element={<RoleRoute allowedRoles={[ROLES.ADMIN]} />}>
+                  <Route path="/admin" element={<AdminDashboard />} />
+                  <Route path="/admin/teachers" element={<AdminTeachers />} />
+                  <Route path="/admin/students" element={<AdminStudents />} />
+                  <Route path="/admin/batches" element={<AdminBatches />} />
+                  <Route path="/admin/learning" element={<AdminLearningFlow />} />
+                  <Route path="/admin/mark-overrides" element={<AdminMarkOverrides />} />
+                  <Route path="/admin/audit-log" element={<AdminAuditLog />} />
                 </Route>
+
                 {/* Teacher Routes */}
                 <Route element={<RoleRoute allowedRoles={[ROLES.TEACHER]} />}>
                   <Route path="/teacher" element={<TeacherDashboard />} />
@@ -111,17 +79,16 @@ export default function App() {
                   <Route path="/teacher/profile" element={<TeacherProfile />} />
                 </Route>
 
-                <Route
-                  element={
-                    <RoleRoute
-                      allowedRoles={[ROLES.STUDENT]}
-                    />
-                  }
-                >
-                  <Route
-                    path="/student"
-                    element={<StudentDashboard />}
-                  />
+                {/* Student Routes */}
+                <Route element={<RoleRoute allowedRoles={[ROLES.STUDENT]} />}>
+                  <Route path="/student" element={<StudentDashboard />} />
+                  <Route path="/student/marks-history" element={<StudentMarksHistory />} />
+                  <Route path="/student/assignments" element={<StudentAssignmentsPage />} />
+                  <Route path="/student/curriculum" element={<StudentCurriculumPage />} />
+                  <Route path="/student/lectures" element={<StudentLecturesPage />} />
+                  <Route path="/student/quiz" element={<StudentQuizPage />} />
+                  <Route path="/student/portfolio" element={<StudentPortfolioPage />} />
+                  <Route path="/student/profile" element={<StudentProfilePage />} />
                 </Route>
 
                 <Route

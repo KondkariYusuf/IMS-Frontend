@@ -5,6 +5,17 @@ import App from './App.jsx'
 import './styles/reset.css'
 import './styles/theme.css'
 import './styles/globals.css'
+import './styles/gamification.css'
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000, // 5 minutes default staleTime
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+})
 
 const queryClient = new QueryClient({
   defaultOptions: {

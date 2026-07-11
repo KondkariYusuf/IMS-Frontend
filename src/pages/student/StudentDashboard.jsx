@@ -1,42 +1,26 @@
-import { useState } from 'react';
+import { motion } from 'framer-motion';
 import StudentDashboardStats from '../../components/student/StudentDashboardStats';
 import PerformanceChart from '../../components/student/PerformanceChart';
 import StudentUpcomingLectures from '../../components/student/StudentUpcomingLectures';
-import StudentTopicList from '../../components/student/StudentTopicList';
-import Tabs from '../../components/common/Tabs';
-import Card from '../../components/common/Card';
 
 export default function StudentDashboard() {
-  const tabs = [
-    {
-      label: 'Overview',
-      content: (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xl)' }}>
-          <StudentDashboardStats />
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 'var(--space-xl)' }}>
-            <PerformanceChart />
-            <StudentUpcomingLectures />
-          </div>
-        </div>
-      )
-    },
-    {
-      label: 'Course Material',
-      content: <StudentTopicList />
-    },
-    {
-      label: 'Assignments & Feedback',
-      content: (
-        <Card title="Recent Feedback">
-          <p style={{ color: 'var(--color-text-secondary)' }}>No recent assignments graded yet.</p>
-        </Card>
-      )
-    }
-  ];
-
   return (
-    <div>
-      <Tabs tabs={tabs} />
+    <div style={{ padding: 'var(--space-xl)', overflow: 'hidden' }}>
+      <motion.div
+        initial={{ opacity: 0, y: 15 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xl)' }}
+      >
+        <h1 style={{ fontSize: 'var(--text-2xl)', fontWeight: 'var(--font-black)', color: 'var(--color-primary)' }}>Overview</h1>
+        
+        <StudentDashboardStats />
+        
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 'var(--space-xl)' }}>
+          <PerformanceChart />
+          <StudentUpcomingLectures />
+        </div>
+      </motion.div>
     </div>
   );
 }

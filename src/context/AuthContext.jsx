@@ -33,12 +33,9 @@ const MOCK_USERS = {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
-    // If not mock, restore user session from local storage on load
-    if (!USE_MOCK) {
-      const savedUser = localStorage.getItem('ims_user');
-      return savedUser ? JSON.parse(savedUser) : null;
-    }
-    return MOCK_USERS[ROLES.ADMIN];
+    const savedUser = localStorage.getItem('ims_user');
+    if (savedUser) return JSON.parse(savedUser);
+    return USE_MOCK ? MOCK_USERS[ROLES.ADMIN] : null;
   });
 
   const [token, setToken] = useState(() => {
@@ -59,9 +56,7 @@ export function AuthProvider({ children }) {
     setUser(normalizedUser);
     setToken(resolvedToken);
     localStorage.setItem('ims_token', resolvedToken);
-    if (!USE_MOCK) {
-      localStorage.setItem('ims_user', JSON.stringify(normalizedUser));
-    }
+    localStorage.setItem('ims_user', JSON.stringify(normalizedUser));
     return normalizedUser;
   }, []);
 
@@ -80,7 +75,9 @@ export function AuthProvider({ children }) {
   const switchRole = useCallback(
     (role) => {
       if (USE_MOCK && MOCK_USERS[role]) {
-        setUser(MOCK_USERS[role]);
+        const newUser = MOCK_USERS[role];
+        setUser(newUser);
+        localStorage.setItem('ims_user', JSON.stringify(newUser));
       }
     },
     [],
@@ -90,6 +87,15 @@ export function AuthProvider({ children }) {
     setUser(prev => {
       if (!prev) return null;
       const updated = { ...prev, avatar: url };
+      localStorage.setItem('ims_user', JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
+  const updateUser = useCallback((newData) => {
+    setUser(prev => {
+      if (!prev) return null;
+      const updated = { ...prev, ...newData };
       localStorage.setItem('ims_user', JSON.stringify(updated));
       return updated;
     });
@@ -132,8 +138,9 @@ export function AuthProvider({ children }) {
       logout,
       switchRole,
       updateUserImage,
+      updateUser,
     }),
-    [user, token, role, isAuthenticated, login, logout, switchRole, updateUserImage],
+    [user, token, role, isAuthenticated, login, logout, switchRole, updateUserImage, updateUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
