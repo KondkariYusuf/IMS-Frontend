@@ -6,6 +6,7 @@ import Badge from '../common/Badge';
 import Button from '../common/Button';
 import Textarea from '../common/Textarea';
 import { FileText, Check, AlertTriangle, Users } from 'lucide-react';
+import TemplateDownloadButton from '../common/TemplateDownloadButton';
 
 const STATUS_VARIANTS = { present: 'success', absent: 'error', late: 'warning', excused: 'info', half: 'warning' };
 
@@ -164,7 +165,7 @@ export function AttendanceCSVUpload({ batchId, initialLectureId = '' }) {
 
           {selectedLectureId && (
             <>
-              <div style={{ display: 'flex', gap: 'var(--space-sm)', margin: 'var(--space-xs) 0' }}>
+              <div style={{ display: 'flex', gap: 'var(--space-sm)', margin: 'var(--space-xs) 0', alignItems: 'center' }}>
                 <label style={{
                   padding: 'var(--space-xs) var(--space-sm)',
                   border: '2px solid var(--color-neutral)',
@@ -172,7 +173,8 @@ export function AttendanceCSVUpload({ batchId, initialLectureId = '' }) {
                   fontWeight: 'var(--font-bold)',
                   fontSize: 'var(--text-xs)',
                   cursor: 'pointer',
-                  boxShadow: '2px 2px 0px var(--color-neutral)'
+                  boxShadow: '2px 2px 0px var(--color-neutral)',
+                  margin: 0
                 }}>
                   📎 Choose .json File
                   <input
@@ -182,6 +184,12 @@ export function AttendanceCSVUpload({ batchId, initialLectureId = '' }) {
                     style={{ display: 'none' }}
                   />
                 </label>
+                <TemplateDownloadButton
+                  templateKey="teacherAttendance"
+                  variant="secondary"
+                  size="sm"
+                  label="Download Template JSON"
+                />
               </div>
 
               <Textarea
