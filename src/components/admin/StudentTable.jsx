@@ -3,8 +3,7 @@ import DataTable from '../common/DataTable';
 import Badge from '../common/Badge';
 import { formatPercent } from '../../utils/formatters';
 import Button from '../common/Button';
-import TemplateDownloadButton from '../common/TemplateDownloadButton';
-import { Plus, Upload, Download } from 'lucide-react';
+import { Plus, Upload } from 'lucide-react';
 
 export default function StudentTable({ onAdd, onBulkUpload }) {
   const columns = [
@@ -28,9 +27,6 @@ export default function StudentTable({ onAdd, onBulkUpload }) {
       searchPlaceholder="Search students..."
       toolbarActions={
         <div style={{ display: 'flex', gap: 'var(--space-xs)' }}>
-          <TemplateDownloadButton templateKey="students" variant="secondary" size="sm">
-            <Download size={16} /> Download Template
-          </TemplateDownloadButton>
           <Button variant="secondary" size="sm" onClick={onBulkUpload}>
             <Upload size={16} /> CSV Upload
           </Button>
@@ -42,4 +38,3 @@ export default function StudentTable({ onAdd, onBulkUpload }) {
     />
   );
 }
-

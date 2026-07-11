@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react';
-import { ClipboardCheck, Download } from 'lucide-react';
+import { ClipboardCheck } from 'lucide-react';
 
 import Button from '../../common/Button';
 import Badge from '../../common/Badge';
 import DataTable from '../../common/DataTable';
 import FileUpload from '../../common/FileUpload';
 import Select from '../../common/Select';
-import TemplateDownloadButton from '../../common/TemplateDownloadButton';
 
 import { CSV_ACCEPT } from '../../../utils/constants';
 import {
@@ -129,13 +128,6 @@ export default function AdminAttendancePanel({
                 <Button variant="primary">
                     Process CSV
                 </Button>
-
-                <TemplateDownloadButton
-                    templateKey="attendance"
-                    variant="secondary"
-                >
-                    <Download size={16} /> Download Attendance Template
-                </TemplateDownloadButton>
             </div>
 
             {message && (

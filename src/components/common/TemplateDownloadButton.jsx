@@ -1,9 +1,9 @@
 import Button from './Button';
 import { Download } from 'lucide-react';
-import { TEMPLATE_CONFIGS, generateAndDownloadCSV, generateAndDownloadJSON } from '../../utils/jsonTemplates';
+import { TEMPLATE_CONFIGS, generateAndDownloadJSON } from '../../utils/jsonTemplates';
 
 /**
- * Reusable button for downloading structured templates (CSV or JSON).
+ * Reusable button for downloading structured JSON templates.
  * Uses the existing Button component to preserve Neobrutalist design guidelines.
  */
 export default function TemplateDownloadButton({
@@ -18,11 +18,7 @@ export default function TemplateDownloadButton({
 
   const handleDownload = () => {
     if (config) {
-      if (config.format === 'csv') {
-        generateAndDownloadCSV(config);
-      } else {
-        generateAndDownloadJSON(config);
-      }
+      generateAndDownloadJSON(config);
     }
   };
 
