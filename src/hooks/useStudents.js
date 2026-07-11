@@ -1,5 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import * as adminApi from '../api/adminApi';
+import * as studentApi from '../api/studentApi';
+import { useAuth } from './useAuth';
 
 export function useStudents(params = {}) {
   return useQuery({
@@ -13,5 +15,26 @@ export function useBulkUploadStudents() {
   return useMutation({
     mutationFn: adminApi.bulkUploadStudents,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['students'] }),
+  });
+}
+
+export function useStudentProfile() {
+  return useQuery({
+    queryKey: ['studentProfile'],
+    queryFn: studentApi.getStudentProfile,
+  });
+}
+
+export function useUpdateStudentProfile() {
+  const queryClient = useQueryClient();
+  const { updateUser } = useAuth();
+  return useMutation({
+    mutationFn: studentApi.updateStudentProfile,
+    onSuccess: (updatedData) => {
+      queryClient.invalidateQueries({ queryKey: ['studentProfile'] });
+      if (updatedData) {
+        updateUser(updatedData);
+      }
+    },
   });
 }
