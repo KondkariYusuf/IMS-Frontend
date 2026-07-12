@@ -371,6 +371,39 @@ export async function createManualScore(data) {
   });
 }
 
+export async function getMarkOverrides(params = {}) {
+  const result = await apiClient.get('/admin/audit-log', {
+    params: {
+      ...params,
+      actionType: 'MARK_OVERRIDE',
+    },
+  });
+
+  const logs = result?.logs || [];
+  const items = logs.map((log) => ({
+    id: log._id || log.id,
+    studentId: log.entityId,
+    studentName: log.entityId,
+    category: log.newValue?.category || 'override',
+    previousValue: log.oldValue?.totalScore ?? '—',
+    newValue: log.newValue?.totalScore ?? 0,
+    reason: log.reason,
+    adminId: log.adminId || 'admin',
+    adminName: log.adminId || 'Admin',
+    createdAt: log.createdAt || log.timestamp,
+  }));
+
+  return {
+    items,
+    pagination: result.pagination || {
+      page: 1,
+      limit: 10,
+      total: items.length,
+      totalPages: 1,
+    },
+  };
+}
+
 export async function recalculateStudent(
   studentId,
   reason
