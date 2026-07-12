@@ -23,11 +23,26 @@ export async function logout() {
   return mockResponse({ success: true });
 }
 
-export async function refreshToken() {
+export async function refreshToken(refreshTokenValue) {
   if (!USE_MOCK) {
-    return apiClient.post('/auth/refresh');
+    return apiClient.post('/auth/refresh', {
+      refreshToken: refreshTokenValue,
+    });
   }
   return mockResponse({
     token: 'mock-jwt-refreshed-' + Date.now(),
   });
+}
+
+export async function changePassword({
+  currentPassword,
+  newPassword,
+}) {
+  if (!USE_MOCK) {
+    return apiClient.post('/auth/change-password', {
+      currentPassword,
+      newPassword,
+    });
+  }
+  return mockResponse({ success: true });
 }

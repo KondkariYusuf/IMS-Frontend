@@ -1,6 +1,7 @@
 import {
     CalendarClock,
     CheckCircle,
+    Clock,
     ExternalLink,
     Pencil,
     Play,
@@ -13,6 +14,7 @@ import DataTable from '../../common/DataTable';
 import Badge from '../../common/Badge';
 import Button from '../../common/Button';
 import EmptyState from '../../common/EmptyState';
+
 import { formatDateTime } from '../../../utils/formatters';
 
 const STATUS_VARIANTS = {
@@ -21,6 +23,34 @@ const STATUS_VARIANTS = {
     completed: 'success',
     cancelled: 'error',
 };
+
+function canStartLecture(dateValue) {
+    if (!dateValue) {
+        return false;
+    }
+
+    const startTime = new Date(dateValue).getTime();
+
+    if (Number.isNaN(startTime)) {
+        return false;
+    }
+
+    return Date.now() >= startTime;
+}
+
+function getStartButtonMessage(dateValue) {
+    if (!dateValue) {
+        return 'A valid lecture start time is required.';
+    }
+
+    const startTime = new Date(dateValue);
+
+    if (Number.isNaN(startTime.getTime())) {
+        return 'A valid lecture start time is required.';
+    }
+
+    return `This lecture can start at ${formatDateTime(dateValue)}.`;
+}
 
 export default function AdminLectureList({
     lectures = [],
@@ -54,7 +84,12 @@ export default function AdminLectureList({
                         Lectures
                     </h3>
 
-                    <Button variant="primary" size="sm" onClick={onAdd}>
+                    <Button
+                        type="button"
+                        variant="primary"
+                        size="sm"
+                        onClick={onAdd}
+                    >
                         <Plus size={16} />
                         Schedule Lecture
                     </Button>
@@ -139,78 +174,116 @@ export default function AdminLectureList({
         {
             key: 'actions',
             label: 'Actions',
-            render: (_, row) => (
-                <div
-                    style={{
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        gap: 'var(--space-xs)',
-                    }}
-                    onClick={(event) => event.stopPropagation()}
-                >
-                    <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => onEdit?.(row)}
-                        aria-label={`Edit ${row.title}`}
-                    >
-                        <Pencil size={14} />
-                    </Button>
+            render: (_, row) => {
+                const startAllowed = canStartLecture(row.date);
+                const startRestrictionMessage =
+                    getStartButtonMessage(row.date);
 
-                    {row.status === 'scheduled' && (
+                return (
+                    <div
+                        style={{
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            gap: 'var(--space-xs)',
+                        }}
+                        onClick={(event) => event.stopPropagation()}
+                    >
                         <Button
                             type="button"
-                            variant="primary"
+                            variant="secondary"
                             size="sm"
-                            onClick={() =>
-                                onStatusChange?.(row.id, 'in_progress')
-                            }
+                            onClick={() => onEdit?.(row)}
+                            aria-label={`Edit ${row.title}`}
                         >
-                            <Play size={14} />
-                            Start
+                            <Pencil size={14} />
                         </Button>
-                    )}
 
-                    {row.status === 'in_progress' && (
-                        <>
-                            <Button
-                                type="button"
-                                variant="primary"
-                                size="sm"
-                                onClick={() =>
-                                    onStatusChange?.(row.id, 'completed')
+                        {row.status === 'scheduled' && (
+                            <div
+                                title={
+                                    startAllowed
+                                        ? 'Start lecture'
+                                        : startRestrictionMessage
                                 }
+                                style={{
+                                    display: 'inline-flex',
+                                }}
                             >
-                                <CheckCircle size={14} />
-                                Complete
-                            </Button>
+                                <Button
+                                    type="button"
+                                    variant="primary"
+                                    size="sm"
+                                    disabled={!startAllowed}
+                                    onClick={() => {
+                                        if (!startAllowed) {
+                                            return;
+                                        }
 
-                            <Button
-                                type="button"
-                                variant="danger"
-                                size="sm"
-                                onClick={() =>
-                                    onStatusChange?.(row.id, 'cancelled')
-                                }
-                            >
-                                <XCircle size={14} />
-                                Cancel
-                            </Button>
-                        </>
-                    )}
+                                        onStatusChange?.(
+                                            row.id,
+                                            'in_progress'
+                                        );
+                                    }}
+                                >
+                                    {startAllowed ? (
+                                        <Play size={14} />
+                                    ) : (
+                                        <Clock size={14} />
+                                    )}
 
-                    <Button
-                        type="button"
-                        variant="danger"
-                        size="sm"
-                        onClick={() => onDelete?.(row)}
-                        aria-label={`Delete ${row.title}`}
-                    >
-                        <Trash2 size={14} />
-                    </Button>
-                </div>
-            ),
+                                    {startAllowed
+                                        ? 'Start'
+                                        : 'Not Started'}
+                                </Button>
+                            </div>
+                        )}
+
+                        {row.status === 'in_progress' && (
+                            <>
+                                <Button
+                                    type="button"
+                                    variant="primary"
+                                    size="sm"
+                                    onClick={() =>
+                                        onStatusChange?.(
+                                            row.id,
+                                            'completed'
+                                        )
+                                    }
+                                >
+                                    <CheckCircle size={14} />
+                                    Complete
+                                </Button>
+
+                                <Button
+                                    type="button"
+                                    variant="danger"
+                                    size="sm"
+                                    onClick={() =>
+                                        onStatusChange?.(
+                                            row.id,
+                                            'cancelled'
+                                        )
+                                    }
+                                >
+                                    <XCircle size={14} />
+                                    Cancel
+                                </Button>
+                            </>
+                        )}
+
+                        <Button
+                            type="button"
+                            variant="danger"
+                            size="sm"
+                            onClick={() => onDelete?.(row)}
+                            aria-label={`Delete ${row.title}`}
+                        >
+                            <Trash2 size={14} />
+                        </Button>
+                    </div>
+                );
+            },
         },
     ];
 
@@ -241,11 +314,17 @@ export default function AdminLectureList({
                             fontSize: 'var(--text-sm)',
                         }}
                     >
-                        Schedule online lectures and manage their status.
+                        Schedule online lectures and manage their status. A lecture can
+                        enter In Progress only at or after its scheduled start time.
                     </p>
                 </div>
 
-                <Button variant="primary" size="sm" onClick={onAdd}>
+                <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    onClick={onAdd}
+                >
                     <CalendarClock size={16} />
                     Schedule Lecture
                 </Button>

@@ -1,5 +1,12 @@
 import { useMemo, useState } from 'react';
-import { ClipboardCheck, ExternalLink, Plus, Trash2 } from 'lucide-react';
+import {
+    CheckCircle,
+    ClipboardCheck,
+    Download,
+    ExternalLink,
+    Plus,
+    Trash2,
+} from 'lucide-react';
 import { useForm } from 'react-hook-form';
 
 import Badge from '../../common/Badge';
@@ -11,8 +18,32 @@ import Modal from '../../common/Modal';
 import Select from '../../common/Select';
 import Textarea from '../../common/Textarea';
 import ConfirmDialog from '../../common/ConfirmDialog';
+
 import { CSV_ACCEPT } from '../../../utils/constants';
+import { downloadCSVTemplate } from '../../../utils/downloadTemplate';
 import { mockQuizResults } from '../../../api/mockData';
+
+const QUIZ_RESULTS_TEMPLATE_HEADERS = [
+    'studentId',
+    'quizId',
+    'score',
+    'maxScore',
+];
+
+const QUIZ_RESULTS_TEMPLATE_ROWS = [
+    {
+        studentId: 'student-001',
+        quizId: 'quiz-001',
+        score: 85,
+        maxScore: 100,
+    },
+    {
+        studentId: 'student-002',
+        quizId: 'quiz-001',
+        score: 92,
+        maxScore: 100,
+    },
+];
 
 function AdminQuizForm({
     topics,
@@ -59,7 +90,10 @@ function AdminQuizForm({
                 label="Topic"
                 name="topicId"
                 options={[
-                    { value: '', label: 'Select topic' },
+                    {
+                        value: '',
+                        label: 'Select topic',
+                    },
                     ...topics.map((topic) => ({
                         value: topic.id,
                         label: topic.title,
@@ -75,7 +109,10 @@ function AdminQuizForm({
                 label="Lecture"
                 name="lectureId"
                 options={[
-                    { value: '', label: 'No lecture selected' },
+                    {
+                        value: '',
+                        label: 'No lecture selected',
+                    },
                     ...lectures.map((lecture) => ({
                         value: lecture.id,
                         label: lecture.title,
@@ -88,9 +125,18 @@ function AdminQuizForm({
                 label="Quiz Platform"
                 name="source"
                 options={[
-                    { value: 'google_forms', label: 'Google Forms' },
-                    { value: 'kahoot', label: 'Kahoot' },
-                    { value: 'internal', label: 'Internal Quiz' },
+                    {
+                        value: 'google_forms',
+                        label: 'Google Forms',
+                    },
+                    {
+                        value: 'kahoot',
+                        label: 'Kahoot',
+                    },
+                    {
+                        value: 'internal',
+                        label: 'Internal Quiz',
+                    },
                 ]}
                 {...register('source')}
             />
@@ -133,11 +179,18 @@ function AdminQuizForm({
                     gap: 'var(--space-sm)',
                 }}
             >
-                <Button type="button" variant="ghost" onClick={onCancel}>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={onCancel}
+                >
                     Cancel
                 </Button>
 
-                <Button type="submit" variant="primary">
+                <Button
+                    type="submit"
+                    variant="primary"
+                >
                     Create Quiz
                 </Button>
             </div>
@@ -169,6 +222,7 @@ export default function AdminQuizPanel({
     const [quizToDelete, setQuizToDelete] = useState(null);
     const [resultsQuiz, setResultsQuiz] = useState(null);
     const [uploadMessage, setUploadMessage] = useState('');
+    const [templateMessage, setTemplateMessage] = useState('');
 
     const visibleQuizzes = useMemo(
         () =>
@@ -183,8 +237,8 @@ export default function AdminQuizPanel({
     );
 
     const handleCreateQuiz = (data) => {
-        setQuizzes((current) => [
-            ...current,
+        setQuizzes((currentQuizzes) => [
+            ...currentQuizzes,
             {
                 id: `quiz-${Date.now()}`,
                 batchId,
@@ -203,11 +257,31 @@ export default function AdminQuizPanel({
             return;
         }
 
-        setQuizzes((current) =>
-            current.filter((quiz) => quiz.id !== quizToDelete.id)
+        setQuizzes((currentQuizzes) =>
+            currentQuizzes.filter(
+                (quiz) => quiz.id !== quizToDelete.id
+            )
         );
 
         setQuizToDelete(null);
+    };
+
+    const handleDownloadTemplate = () => {
+        downloadCSVTemplate({
+            filename: 'template_quiz_results.csv',
+            headers: QUIZ_RESULTS_TEMPLATE_HEADERS,
+            exampleRows: QUIZ_RESULTS_TEMPLATE_ROWS,
+        });
+
+        setTemplateMessage(
+            'Quiz results template downloaded successfully.'
+        );
+    };
+
+    const handleResultsModalClose = () => {
+        setResultsQuiz(null);
+        setUploadMessage('');
+        setTemplateMessage('');
     };
 
     const columns = [
@@ -217,6 +291,7 @@ export default function AdminQuizPanel({
             render: (value, row) => (
                 <div>
                     <strong>{value}</strong>
+
                     <div
                         style={{
                             marginTop: '2px',
@@ -274,7 +349,10 @@ export default function AdminQuizPanel({
             key: 'status',
             label: 'Status',
             render: (value) => (
-                <Badge variant="success" dot>
+                <Badge
+                    variant="success"
+                    dot
+                >
                     {value}
                 </Badge>
             ),
@@ -385,10 +463,7 @@ export default function AdminQuizPanel({
 
             <Modal
                 isOpen={Boolean(resultsQuiz)}
-                onClose={() => {
-                    setResultsQuiz(null);
-                    setUploadMessage('');
-                }}
+                onClose={handleResultsModalClose}
                 title="Quiz Results"
                 size="lg"
             >
@@ -400,6 +475,42 @@ export default function AdminQuizPanel({
                             gap: 'var(--space-lg)',
                         }}
                     >
+                        <div>
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                onClick={handleDownloadTemplate}
+                            >
+                                <Download size={16} />
+                                Download Quiz Results Template
+                            </Button>
+                        </div>
+
+                        {templateMessage && (
+                            <Badge variant="success">
+                                <CheckCircle size={14} />
+                                {templateMessage}
+                            </Badge>
+                        )}
+
+                        <div
+                            style={{
+                                padding: 'var(--space-sm) var(--space-md)',
+                                border: '2px solid var(--border-color)',
+                                backgroundColor: 'var(--color-bg)',
+                                color: 'var(--color-text-secondary)',
+                                fontSize: 'var(--text-xs)',
+                                lineHeight: 1.6,
+                            }}
+                        >
+                            Required columns:
+                            <br />
+                            <strong>
+                                studentId, quizId, score, maxScore
+                            </strong>
+                        </div>
+
                         <FileUpload
                             label="Upload Quiz Results CSV"
                             accept={CSV_ACCEPT}
@@ -408,12 +519,16 @@ export default function AdminQuizPanel({
                                     setUploadMessage(
                                         `${file.name} selected for ${resultsQuiz.title}.`
                                     );
+                                } else {
+                                    setUploadMessage('');
                                 }
                             }}
                         />
 
                         {uploadMessage && (
-                            <Badge variant="info">{uploadMessage}</Badge>
+                            <Badge variant="info">
+                                {uploadMessage}
+                            </Badge>
                         )}
 
                         <DataTable

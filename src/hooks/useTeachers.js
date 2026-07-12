@@ -1,44 +1,83 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+
 import * as adminApi from '../api/adminApi';
 import * as teacherApi from '../api/teacherApi';
-
 
 export function useTeachers(params = {}) {
   return useQuery({
     queryKey: ['teachers', params],
     queryFn: () => adminApi.getTeachers(params),
-  });
-}
-
-export function useTeacher(id) {
-  return useQuery({
-    queryKey: ['teacher', id],
-    queryFn: () => adminApi.getTeacher(id),
-    enabled: !!id,
+    staleTime: 30 * 1000,
+    retry: 1,
   });
 }
 
 export function useCreateTeacher() {
   const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: adminApi.createTeacher,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['teachers'] }),
+
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['teachers'],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['adminDashboard'],
+        }),
+      ]);
+    },
   });
 }
 
 export function useUpdateTeacher() {
   const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: ({ id, data }) => adminApi.updateTeacher(id, data),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['teachers'] }),
+    mutationFn: ({ id, data }) =>
+      adminApi.updateTeacher(id, data),
+
+    onSuccess: async (_result, variables) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['teachers'],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['teacher', variables.id],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['adminDashboard'],
+        }),
+      ]);
+    },
   });
 }
 
-export function useDeleteTeacher() {
+export function useUpdateTeacherStatus() {
   const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: adminApi.deleteTeacher,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['teachers'] }),
+    mutationFn: ({ id, active }) =>
+      adminApi.updateTeacherStatus(id, active),
+
+    onSuccess: async (_result, variables) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['teachers'],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['teacher', variables.id],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['adminDashboard'],
+        }),
+      ]);
+    },
   });
 }
 
@@ -57,3 +96,28 @@ export function useUpdateTeacherProfile() {
   });
 }
 
+/*
+ * Compatibility hook for the current page.
+ *
+ * The backend/handbook does not define DELETE /admin/teachers/:id.
+ * Calling this hook marks the teacher inactive instead.
+ */
+export function useDeleteTeacher() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id) =>
+      adminApi.updateTeacherStatus(id, false),
+
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['teachers'],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['adminDashboard'],
+        }),
+      ]);
+    },
+  });
+}

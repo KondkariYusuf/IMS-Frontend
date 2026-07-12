@@ -31,13 +31,25 @@ const MOCK_USERS = {
   },
 };
 
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    const savedUser = localStorage.getItem('ims_user');
-    if (savedUser) return JSON.parse(savedUser);
+function readStoredUser() {
+  const storedUser = localStorage.getItem('ims_user');
+  if (!storedUser) {
     return USE_MOCK ? MOCK_USERS[ROLES.ADMIN] : null;
-  });
+  }
+  try {
+    const parsedUser = JSON.parse(storedUser);
+    return {
+      ...parsedUser,
+      role: parsedUser.role?.toLowerCase() === 'instructor' ? 'teacher' : parsedUser.role?.toLowerCase(),
+    };
+  } catch {
+    localStorage.removeItem('ims_user');
+    return null;
+  }
+}
 
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(readStoredUser);
   const [token, setToken] = useState(() => {
     return localStorage.getItem('ims_token') || (USE_MOCK ? 'mock-jwt-token' : null);
   });
@@ -45,6 +57,7 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (email, password) => {
     const res = await authApi.login({ email, password });
     const resolvedToken = res.accessToken || res.token;
+    const refreshToken = res.refreshToken || '';
     const rawRole = res.user?.role || '';
     const normalizedRole = rawRole.toLowerCase() === 'instructor' ? ROLES.TEACHER : rawRole.toLowerCase();
     
@@ -56,21 +69,26 @@ export function AuthProvider({ children }) {
     setUser(normalizedUser);
     setToken(resolvedToken);
     localStorage.setItem('ims_token', resolvedToken);
+    localStorage.setItem('ims_refresh_token', refreshToken);
     localStorage.setItem('ims_user', JSON.stringify(normalizedUser));
     return normalizedUser;
   }, []);
 
   const logout = useCallback(async () => {
     try {
-      await authApi.logout();
+      if (token) {
+        await authApi.logout();
+      }
     } catch (e) {
       console.error('Logout error:', e);
+    } finally {
+      setUser(null);
+      setToken(null);
+      localStorage.removeItem('ims_token');
+      localStorage.removeItem('ims_refresh_token');
+      localStorage.removeItem('ims_user');
     }
-    setUser(null);
-    setToken(null);
-    localStorage.removeItem('ims_token');
-    localStorage.removeItem('ims_user');
-  }, []);
+  }, [token]);
 
   const switchRole = useCallback(
     (role) => {
@@ -78,6 +96,8 @@ export function AuthProvider({ children }) {
         const newUser = MOCK_USERS[role];
         setUser(newUser);
         localStorage.setItem('ims_user', JSON.stringify(newUser));
+      } else {
+        console.warn('Role switching is disabled while using real authentication.');
       }
     },
     [],
@@ -143,15 +163,17 @@ export function AuthProvider({ children }) {
     [user, token, role, isAuthenticated, login, logout, switchRole, updateUserImage, updateUser],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
-export function useAuthContext() {
+export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuthContext must be used within an AuthProvider');
+    throw new Error('useAuth must be used within an AuthProvider');
   }
   return context;
 }
-
-export default AuthContext;

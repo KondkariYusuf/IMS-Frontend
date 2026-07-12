@@ -16,6 +16,7 @@ import { ROLES } from './utils/constants';
 
 // Auth pages
 import Login from './pages/auth/Login';
+import ForgotPassword from './pages/auth/ForgotPassword';
 import Unauthorized from './pages/auth/Unauthorized';
 
 // Admin pages
@@ -56,6 +57,7 @@ export default function App() {
             <ToastProvider>
               <Routes>
                 <Route path="/login" element={<Login />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/unauthorized" element={<Unauthorized />} />
                 <Route path="/recruiter/:uuid" element={<RecruiterView />} />
 
