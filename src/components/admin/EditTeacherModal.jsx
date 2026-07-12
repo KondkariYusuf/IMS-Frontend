@@ -11,19 +11,23 @@ export default function EditTeacherModal({
 
   const handleSubmit = async (data) => {
     await onSave?.({
-      id: teacher?.id || null,
+      id: teacher?.id || teacher?._id || null,
       data,
       mode: isEditing ? 'edit' : 'create',
     });
 
-    onClose();
+    onClose?.();
   };
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={isEditing ? 'Edit Teacher' : 'Add Teacher'}
+      title={
+        isEditing
+          ? 'Edit Teacher'
+          : 'Add Teacher'
+      }
       size="md"
     >
       <CreateTeacherForm
@@ -32,8 +36,13 @@ export default function EditTeacherModal({
             ? {
               name: teacher.name || '',
               email: teacher.email || '',
-              phone: teacher.phone || '',
-              specialization: teacher.specialization || '',
+              mobileNo:
+                teacher.mobileNo || '',
+              designation:
+                teacher.designation || '',
+              bio: teacher.bio || '',
+              linkedInUrl:
+                teacher.linkedInUrl || '',
             }
             : null
         }

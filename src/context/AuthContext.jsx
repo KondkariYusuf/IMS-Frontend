@@ -18,7 +18,15 @@ function readStoredUser() {
   }
 
   try {
-    return JSON.parse(storedUser);
+    const parsedUser = JSON.parse(storedUser);
+
+    return {
+      ...parsedUser,
+      role:
+        parsedUser.role?.toLowerCase() === 'instructor'
+          ? 'teacher'
+          : parsedUser.role?.toLowerCase(),
+    };
   } catch {
     localStorage.removeItem('ims_user');
     return null;
@@ -39,7 +47,17 @@ export function AuthProvider({ children }) {
 
     const accessToken = result?.accessToken;
     const refreshToken = result?.refreshToken;
-    const loggedInUser = result?.user;
+    const serverUser = result?.user;
+
+    const loggedInUser = serverUser
+      ? {
+        ...serverUser,
+        role:
+          serverUser.role?.toLowerCase() === 'instructor'
+            ? 'teacher'
+            : serverUser.role?.toLowerCase(),
+      }
+      : null;
 
     if (!accessToken || !loggedInUser) {
       throw new Error('Invalid login response from server.');

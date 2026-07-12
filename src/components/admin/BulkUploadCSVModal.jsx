@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { CheckCircle, Download } from 'lucide-react';
+import {
+  CheckCircle,
+  Download,
+} from 'lucide-react';
 
 import Modal from '../common/Modal';
 import FileUpload from '../common/FileUpload';
@@ -12,9 +15,11 @@ import { downloadCSVTemplate } from '../../utils/downloadTemplate';
 const STUDENT_TEMPLATE_HEADERS = [
   'name',
   'email',
+  'password',
   'mobileNo',
   'enrollementNo',
   'dob',
+  'educationQualification',
   'gender',
   'instituteName',
   'batchId',
@@ -24,25 +29,163 @@ const STUDENT_TEMPLATE_ROWS = [
   {
     name: 'Aarav Sharma',
     email: 'aarav.sharma@example.com',
+    password: 'Student@123',
     mobileNo: '9876543210',
     enrollementNo: 'IMS2026001',
     dob: '2005-08-14',
+    educationQualification:
+      'Diploma in Information Technology',
     gender: 'Male',
-    instituteName: 'Example Institute of Technology',
-    batchId: 'batch-001',
+    instituteName:
+      'Example Institute of Technology',
+    batchId: '',
   },
 ];
+
+function parseCSVLine(line) {
+  const values = [];
+  let currentValue = '';
+  let insideQuotes = false;
+
+  for (
+    let index = 0;
+    index < line.length;
+    index += 1
+  ) {
+    const character = line[index];
+    const nextCharacter = line[index + 1];
+
+    if (
+      character === '"' &&
+      insideQuotes &&
+      nextCharacter === '"'
+    ) {
+      currentValue += '"';
+      index += 1;
+      continue;
+    }
+
+    if (character === '"') {
+      insideQuotes = !insideQuotes;
+      continue;
+    }
+
+    if (
+      character === ',' &&
+      !insideQuotes
+    ) {
+      values.push(currentValue.trim());
+      currentValue = '';
+      continue;
+    }
+
+    currentValue += character;
+  }
+
+  values.push(currentValue.trim());
+
+  return values;
+}
+
+function parseStudentCSV(text) {
+  const normalizedText = text
+    .replace(/^\uFEFF/, '')
+    .trim();
+
+  if (!normalizedText) {
+    throw new Error('The CSV file is empty.');
+  }
+
+  const lines = normalizedText
+    .split(/\r?\n/)
+    .filter((line) => line.trim());
+
+  if (lines.length < 2) {
+    throw new Error(
+      'The CSV must contain a header and at least one student.'
+    );
+  }
+
+  const headers = parseCSVLine(lines[0]);
+
+  const missingHeaders =
+    STUDENT_TEMPLATE_HEADERS.filter(
+      (header) => !headers.includes(header)
+    );
+
+  if (missingHeaders.length > 0) {
+    throw new Error(
+      `Missing CSV columns: ${missingHeaders.join(
+        ', '
+      )}`
+    );
+  }
+
+  return lines.slice(1).map((line, rowIndex) => {
+    const values = parseCSVLine(line);
+
+    const record = headers.reduce(
+      (result, header, index) => ({
+        ...result,
+        [header]: values[index]?.trim() || '',
+      }),
+      {}
+    );
+
+    const requiredFields = [
+      'name',
+      'email',
+      'password',
+      'mobileNo',
+      'enrollementNo',
+      'dob',
+      'gender',
+      'instituteName',
+    ];
+
+    const missingValues =
+      requiredFields.filter(
+        (field) => !record[field]
+      );
+
+    if (missingValues.length > 0) {
+      throw new Error(
+        `Row ${rowIndex + 2
+        } is missing: ${missingValues.join(
+          ', '
+        )}`
+      );
+    }
+
+    return {
+      ...record,
+      batchId: record.batchId || null,
+    };
+  });
+}
 
 export default function BulkUploadCSVModal({
   isOpen,
   onClose,
   onUpload,
+  isUploading = false,
 }) {
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [templateMessage, setTemplateMessage] = useState('');
+  const [
+    selectedFile,
+    setSelectedFile,
+  ] = useState(null);
+
+  const [
+    templateMessage,
+    setTemplateMessage,
+  ] = useState('');
+
+  const [errorMessage, setErrorMessage] =
+    useState('');
 
   const handleFile = (file) => {
     setSelectedFile(file || null);
+    setErrorMessage('');
   };
 
   const handleDownloadTemplate = () => {
@@ -52,20 +195,42 @@ export default function BulkUploadCSVModal({
       exampleRows: STUDENT_TEMPLATE_ROWS,
     });
 
-    setTemplateMessage('Student template downloaded successfully.');
+    setTemplateMessage(
+      'Student template downloaded successfully.'
+    );
   };
 
-  const handleUpload = () => {
+  const handleUpload = async () => {
     if (!selectedFile) {
       return;
     }
 
-    onUpload?.(selectedFile);
+    setErrorMessage('');
+
+    try {
+      const fileText =
+        await selectedFile.text();
+
+      const students =
+        parseStudentCSV(fileText);
+
+      await onUpload?.(students);
+    } catch (error) {
+      setErrorMessage(
+        error?.message ||
+        'Unable to process the CSV file.'
+      );
+    }
   };
 
   const handleClose = () => {
+    if (isUploading) {
+      return;
+    }
+
     setSelectedFile(null);
     setTemplateMessage('');
+    setErrorMessage('');
     onClose?.();
   };
 
@@ -81,6 +246,7 @@ export default function BulkUploadCSVModal({
             type="button"
             variant="ghost"
             onClick={handleClose}
+            disabled={isUploading}
           >
             Cancel
           </Button>
@@ -88,10 +254,15 @@ export default function BulkUploadCSVModal({
           <Button
             type="button"
             variant="primary"
-            disabled={!selectedFile}
+            disabled={
+              !selectedFile ||
+              isUploading
+            }
             onClick={handleUpload}
           >
-            Upload & Process
+            {isUploading
+              ? 'Uploading...'
+              : 'Upload & Process'}
           </Button>
         </>
       }
@@ -106,25 +277,26 @@ export default function BulkUploadCSVModal({
         <p
           style={{
             fontSize: 'var(--text-sm)',
-            color: 'var(--color-text-secondary)',
+            color:
+              'var(--color-text-secondary)',
             lineHeight: 1.6,
           }}
         >
-          Upload a CSV containing student records. Download the template first
-          to confirm the required column names and value format.
+          Upload a CSV containing student
+          records. Every student must have a
+          temporary password because the backend
+          creates a login account for each record.
         </p>
 
-        <div>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={handleDownloadTemplate}
-          >
-            <Download size={16} />
-            Download Student Template
-          </Button>
-        </div>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          onClick={handleDownloadTemplate}
+        >
+          <Download size={16} />
+          Download Student Template
+        </Button>
 
         {templateMessage && (
           <Badge variant="success">
@@ -133,20 +305,43 @@ export default function BulkUploadCSVModal({
           </Badge>
         )}
 
+        {errorMessage && (
+          <div
+            role="alert"
+            style={{
+              padding: 'var(--space-sm)',
+              border:
+                '2px solid var(--color-danger)',
+              color: 'var(--color-danger)',
+              fontSize: 'var(--text-sm)',
+              fontWeight:
+                'var(--font-bold)',
+            }}
+          >
+            {errorMessage}
+          </div>
+        )}
+
         <div
           style={{
-            padding: 'var(--space-sm) var(--space-md)',
-            border: '2px solid var(--border-color)',
-            backgroundColor: 'var(--color-bg)',
+            padding:
+              'var(--space-sm) var(--space-md)',
+            border:
+              '2px solid var(--border-color)',
+            backgroundColor:
+              'var(--color-bg)',
             fontSize: 'var(--text-xs)',
-            color: 'var(--color-text-secondary)',
+            color:
+              'var(--color-text-secondary)',
             lineHeight: 1.6,
           }}
         >
-          Required columns:
+          Required CSV columns:
           <br />
           <strong>
-            name, email, mobileNo, enrollementNo, dob, gender,
+            name, email, password, mobileNo,
+            enrollementNo, dob,
+            educationQualification, gender,
             instituteName, batchId
           </strong>
         </div>

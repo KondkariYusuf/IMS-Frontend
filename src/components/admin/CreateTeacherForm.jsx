@@ -2,7 +2,18 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 
 import Input from '../common/Input';
+import Textarea from '../common/Textarea';
 import Button from '../common/Button';
+
+const EMPTY_VALUES = {
+  name: '',
+  email: '',
+  mobileNo: '',
+  password: '',
+  designation: '',
+  bio: '',
+  linkedInUrl: '',
+};
 
 export default function CreateTeacherForm({
   onSubmit,
@@ -20,32 +31,32 @@ export default function CreateTeacherForm({
       isSubmitting,
     },
   } = useForm({
-    defaultValues: defaultValues || {
-      name: '',
-      email: '',
-      phone: '',
-      specialization: '',
-    },
+    defaultValues: defaultValues || EMPTY_VALUES,
   });
 
   useEffect(() => {
-    reset(
-      defaultValues || {
-        name: '',
-        email: '',
-        phone: '',
-        specialization: '',
-      }
-    );
+    reset(defaultValues || EMPTY_VALUES);
   }, [defaultValues, reset]);
 
   const handleFormSubmit = async (formData) => {
-    await onSubmit?.({
+    const payload = {
       name: formData.name.trim(),
-      email: formData.email.trim().toLowerCase(),
-      phone: formData.phone?.trim() || '',
-      specialization: formData.specialization.trim(),
-    });
+      email: formData.email
+        .trim()
+        .toLowerCase(),
+      mobileNo: formData.mobileNo.trim(),
+      designation:
+        formData.designation.trim(),
+      bio: formData.bio?.trim() || '',
+      linkedInUrl:
+        formData.linkedInUrl?.trim() || '',
+    };
+
+    if (!isEditing) {
+      payload.password = formData.password;
+    }
+
+    await onSubmit?.(payload);
   };
 
   return (
@@ -57,22 +68,6 @@ export default function CreateTeacherForm({
         gap: 'var(--space-md)',
       }}
     >
-      {!isEditing && (
-        <div
-          style={{
-            padding: 'var(--space-sm) var(--space-md)',
-            border: '2px solid var(--border-color)',
-            backgroundColor: 'var(--color-bg)',
-            color: 'var(--color-text-secondary)',
-            fontSize: 'var(--text-sm)',
-            lineHeight: 1.5,
-          }}
-        >
-          No password is required. The system will generate a temporary
-          password and email the login credentials to the teacher.
-        </div>
-      )}
-
       <Input
         label="Full Name"
         name="name"
@@ -83,7 +78,8 @@ export default function CreateTeacherForm({
           required: 'Name is required',
           minLength: {
             value: 2,
-            message: 'Name must contain at least 2 characters',
+            message:
+              'Name must contain at least 2 characters',
           },
         })}
       />
@@ -93,34 +89,101 @@ export default function CreateTeacherForm({
         name="email"
         type="email"
         required
-        placeholder="john.smith@ims.dev"
+        placeholder="john.smith@example.com"
         error={errors.email?.message}
         {...register('email', {
           required: 'Email is required',
           pattern: {
-            value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-            message: 'Enter a valid email address',
+            value:
+              /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+            message:
+              'Enter a valid email address',
           },
         })}
       />
 
       <Input
-        label="Phone"
-        name="phone"
+        label="Mobile Number"
+        name="mobileNo"
         type="tel"
-        placeholder="+91 98765 43210"
-        error={errors.phone?.message}
-        {...register('phone')}
+        required
+        placeholder="9876543210"
+        error={errors.mobileNo?.message}
+        {...register('mobileNo', {
+          required:
+            'Mobile number is required',
+          minLength: {
+            value: 10,
+            message:
+              'Mobile number must contain at least 10 characters',
+          },
+        })}
+      />
+
+      {!isEditing && (
+        <Input
+          label="Temporary Password"
+          name="password"
+          type="password"
+          required
+          placeholder="Minimum 6 characters"
+          autoComplete="new-password"
+          error={errors.password?.message}
+          {...register('password', {
+            required: 'Password is required',
+            minLength: {
+              value: 6,
+              message:
+                'Password must contain at least 6 characters',
+            },
+          })}
+        />
+      )}
+
+      <Input
+        label="Designation"
+        name="designation"
+        required
+        placeholder="e.g. Full-Stack Instructor"
+        error={errors.designation?.message}
+        {...register('designation', {
+          required:
+            'Designation is required',
+        })}
+      />
+
+      <Textarea
+        label="Bio"
+        name="bio"
+        placeholder="Short instructor profile"
+        error={errors.bio?.message}
+        {...register('bio')}
       />
 
       <Input
-        label="Specialization"
-        name="specialization"
-        required
-        placeholder="e.g. Full-Stack Development"
-        error={errors.specialization?.message}
-        {...register('specialization', {
-          required: 'Specialization is required',
+        label="LinkedIn URL"
+        name="linkedInUrl"
+        type="url"
+        placeholder="https://www.linkedin.com/in/username"
+        error={errors.linkedInUrl?.message}
+        {...register('linkedInUrl', {
+          validate: (value) => {
+            if (!value) {
+              return true;
+            }
+
+            try {
+              const url = new URL(value);
+
+              return (
+                url.protocol === 'http:' ||
+                url.protocol === 'https:' ||
+                'Enter a valid URL'
+              );
+            } catch {
+              return 'Enter a valid URL';
+            }
+          },
         })}
       />
 
