@@ -1,27 +1,28 @@
-import { mockResponse } from './mockHelpers';
-// import apiClient from './apiClient';  // Uncomment when wiring to real backend
+import apiClient from './apiClient';
 
 export async function login({ email, password }) {
-  // Real: return apiClient.post('/auth/login', { email, password });
-  return mockResponse({
-    token: 'mock-jwt-token-' + Date.now(),
-    user: {
-      id: 'user-001',
-      name: 'Sarah Chen',
-      email,
-      role: email.includes('teacher') ? 'teacher' : email.includes('student') ? 'student' : 'admin',
-    },
+  return apiClient.post('/auth/login', {
+    email,
+    password,
   });
 }
 
 export async function logout() {
-  // Real: return apiClient.post('/auth/logout');
-  return mockResponse({ success: true });
+  return apiClient.post('/auth/logout');
 }
 
-export async function refreshToken() {
-  // Real: return apiClient.post('/auth/refresh');
-  return mockResponse({
-    token: 'mock-jwt-refreshed-' + Date.now(),
+export async function refreshToken(refreshTokenValue) {
+  return apiClient.post('/auth/refresh', {
+    refreshToken: refreshTokenValue,
+  });
+}
+
+export async function changePassword({
+  currentPassword,
+  newPassword,
+}) {
+  return apiClient.post('/auth/change-password', {
+    currentPassword,
+    newPassword,
   });
 }

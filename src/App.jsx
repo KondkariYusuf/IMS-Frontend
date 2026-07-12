@@ -1,32 +1,41 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+} from 'react-router-dom';
+
 import { AuthProvider } from './context/AuthContext';
 import { UIProvider } from './context/UIContext';
+
 import { ToastProvider } from './components/common/Toast';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
-import { ROLES } from './utils/constants';
-
-// Routing
 import RoleRoute from './components/routing/RoleRoute';
 
-// Auth Pages
+import { ROLES } from './utils/constants';
+
+// Auth pages
 import Login from './pages/auth/Login';
+import ForgotPassword from './pages/auth/ForgotPassword';
 import Unauthorized from './pages/auth/Unauthorized';
 
-// Admin Pages
+// Admin pages
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminTeachers from './pages/admin/AdminTeachers';
 import AdminStudents from './pages/admin/AdminStudents';
 import AdminBatches from './pages/admin/AdminBatches';
+import AdminLearningFlow from './pages/admin/AdminLearningFlow';
+import AdminMarkOverrides from './pages/admin/AdminMarkOverrides';
 import AdminAuditLog from './pages/admin/AdminAuditLog';
 
-// Teacher Pages
+// Teacher pages
 import TeacherDashboard from './pages/teacher/TeacherDashboard';
 import TeacherBatchDetail from './pages/teacher/TeacherBatchDetail';
 
-// Student Pages
+// Student pages
 import StudentDashboard from './pages/student/StudentDashboard';
 
-// Recruiter Pages
+// Recruiter pages
 import RecruiterView from './pages/recruiter/RecruiterView';
 
 export default function App() {
@@ -38,33 +47,87 @@ export default function App() {
             <ToastProvider>
               <Routes>
                 <Route path="/login" element={<Login />} />
-                <Route path="/unauthorized" element={<Unauthorized />} />
-                
-                {/* Public Recruiter Link */}
-                <Route path="/recruiter/:uuid" element={<RecruiterView />} />
 
-                {/* Admin Routes */}
-                <Route element={<RoleRoute allowedRoles={[ROLES.ADMIN]} />}>
-                  <Route path="/admin" element={<AdminDashboard />} />
-                  <Route path="/admin/teachers" element={<AdminTeachers />} />
-                  <Route path="/admin/students" element={<AdminStudents />} />
-                  <Route path="/admin/batches" element={<AdminBatches />} />
-                  <Route path="/admin/audit-log" element={<AdminAuditLog />} />
+                <Route
+                  path="/forgot-password"
+                  element={<ForgotPassword />}
+                />
+
+                <Route
+                  path="/unauthorized"
+                  element={<Unauthorized />}
+                />
+
+                <Route
+                  path="/recruiter/:uuid"
+                  element={<RecruiterView />}
+                />
+
+                <Route
+                  element={
+                    <RoleRoute allowedRoles={[ROLES.ADMIN]} />
+                  }
+                >
+                  <Route
+                    path="/admin"
+                    element={<AdminDashboard />}
+                  />
+                  <Route
+                    path="/admin/teachers"
+                    element={<AdminTeachers />}
+                  />
+                  <Route
+                    path="/admin/students"
+                    element={<AdminStudents />}
+                  />
+                  <Route
+                    path="/admin/batches"
+                    element={<AdminBatches />}
+                  />
+                  <Route
+                    path="/admin/learning"
+                    element={<AdminLearningFlow />}
+                  />
+                  <Route
+                    path="/admin/mark-overrides"
+                    element={<AdminMarkOverrides />}
+                  />
+                  <Route
+                    path="/admin/audit-log"
+                    element={<AdminAuditLog />}
+                  />
                 </Route>
 
-                {/* Teacher Routes */}
-                <Route element={<RoleRoute allowedRoles={[ROLES.TEACHER]} />}>
-                  <Route path="/teacher" element={<TeacherDashboard />} />
-                  <Route path="/teacher/batches/:id" element={<TeacherBatchDetail />} />
+                <Route
+                  element={
+                    <RoleRoute allowedRoles={[ROLES.TEACHER]} />
+                  }
+                >
+                  <Route
+                    path="/teacher"
+                    element={<TeacherDashboard />}
+                  />
+                  <Route
+                    path="/teacher/batches/:id"
+                    element={<TeacherBatchDetail />}
+                  />
                 </Route>
 
-                {/* Student Routes */}
-                <Route element={<RoleRoute allowedRoles={[ROLES.STUDENT]} />}>
-                  <Route path="/student" element={<StudentDashboard />} />
+                <Route
+                  element={
+                    <RoleRoute allowedRoles={[ROLES.STUDENT]} />
+                  }
+                >
+                  <Route
+                    path="/student"
+                    element={<StudentDashboard />}
+                  />
                 </Route>
 
-                {/* Fallback */}
-                <Route path="*" element={<Navigate to="/login" replace />} />
+                <Route
+                  path="*"
+                  element={<Navigate to="/login" replace />}
+                />
               </Routes>
             </ToastProvider>
           </UIProvider>

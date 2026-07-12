@@ -1,37 +1,74 @@
-import { mockAuditLog } from '../../api/mockData';
-import DataTable from '../common/DataTable';
-import Badge from '../common/Badge';
-import { formatDateTime } from '../../utils/formatters';
-import Button from '../common/Button';
 import { Download } from 'lucide-react';
 
-const ACTION_VARIANTS = {
-  mark_override: 'warning', student_created: 'success', batch_created: 'info',
-  lecture_status_changed: 'accent', attendance_uploaded: 'success',
-  assignment_submitted: 'info', recruiter_link_generated: 'accent', recalculation_triggered: 'warning',
-};
+import DataTable from '../common/DataTable';
+import Badge from '../common/Badge';
+import Button from '../common/Button';
 
-export default function AuditLogTable({ onExport }) {
+import { formatDateTime } from '../../utils/formatters';
+
+export default function AuditLogTable({
+  logs = [],
+  onExport,
+  exporting = false,
+}) {
   const columns = [
-    { key: 'timestamp', label: 'Time', render: (v) => formatDateTime(v) },
     {
-      key: 'action', label: 'Action',
-      render: (v) => <Badge variant={ACTION_VARIANTS[v] || 'neutral'}>{v.replace(/_/g, ' ')}</Badge>,
+      key: 'createdAt',
+      label: 'Time',
+      render: (value) =>
+        value ? formatDateTime(value) : '—',
     },
-    { key: 'actor', label: 'Actor' },
-    { key: 'actorRole', label: 'Role', render: (v) => <Badge variant="neutral">{v}</Badge> },
-    { key: 'target', label: 'Target' },
-    { key: 'details', label: 'Details' },
+    {
+      key: 'actionType',
+      label: 'Action',
+      render: (value) => (
+        <Badge variant="warning">
+          {String(value || 'unknown').replace(
+            /_/g,
+            ' '
+          )}
+        </Badge>
+      ),
+    },
+    {
+      key: 'entityType',
+      label: 'Entity',
+      render: (value) => value || '—',
+    },
+    {
+      key: 'entityId',
+      label: 'Entity ID',
+      render: (value) => value || '—',
+    },
+    {
+      key: 'adminId',
+      label: 'Admin ID',
+      render: (value) => value || 'System',
+    },
+    {
+      key: 'reason',
+      label: 'Reason',
+      render: (value) => value || '—',
+    },
   ];
 
   return (
     <DataTable
       columns={columns}
-      data={mockAuditLog}
-      searchPlaceholder="Filter audit log..."
+      data={logs}
+      searchPlaceholder="Search audit logs..."
       toolbarActions={
-        <Button variant="secondary" size="sm" onClick={onExport}>
-          <Download size={16} /> Export CSV
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          onClick={onExport}
+          disabled={exporting}
+        >
+          <Download size={16} />
+          {exporting
+            ? 'Exporting...'
+            : 'Export CSV'}
         </Button>
       }
     />

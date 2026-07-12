@@ -1,50 +1,149 @@
-import { mockTeachers } from '../../api/mockData';
+import {
+  Pencil,
+  Plus,
+  Power,
+} from 'lucide-react';
+
+import { formatDate } from '../../utils/formatters';
+
 import DataTable from '../common/DataTable';
 import Badge from '../common/Badge';
-import { formatDate } from '../../utils/formatters';
 import Button from '../common/Button';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
 
-export default function TeacherTable({ onAdd, onEdit, onDelete }) {
+export default function TeacherTable({
+  teachers = [],
+  onAdd,
+  onEdit,
+  onStatusChange,
+  statusUpdatingId = null,
+}) {
   const columns = [
-    { key: 'name', label: 'Name' },
-    { key: 'email', label: 'Email' },
-    { key: 'specialization', label: 'Specialization' },
+    {
+      key: 'name',
+      label: 'Name',
+      render: (value) => (
+        <strong>{value || '—'}</strong>
+      ),
+    },
+    {
+      key: 'email',
+      label: 'Email',
+      render: (value) => value || '—',
+    },
+    {
+      key: 'mobileNo',
+      label: 'Mobile',
+      render: (value) => value || '—',
+    },
+    {
+      key: 'designation',
+      label: 'Designation',
+      render: (value) => value || '—',
+    },
     {
       key: 'batchCount',
       label: 'Batches',
-      render: (val) => <Badge variant="accent">{val}</Badge>,
+      render: (value) => (
+        <Badge variant="accent">
+          {value ?? 0}
+        </Badge>
+      ),
+    },
+    {
+      key: 'profileStatus',
+      label: 'Status',
+      render: (value) => (
+        <Badge
+          variant={
+            value === 'Active'
+              ? 'success'
+              : 'neutral'
+          }
+          dot
+        >
+          {value || 'Inactive'}
+        </Badge>
+      ),
     },
     {
       key: 'createdAt',
       label: 'Joined',
-      render: (val) => formatDate(val),
+      render: (value) =>
+        value ? formatDate(value) : '—',
     },
     {
       key: 'actions',
       label: 'Actions',
       sortable: false,
-      render: (_, row) => (
-        <div style={{ display: 'flex', gap: 'var(--space-xs)' }}>
-          <Button variant="ghost" size="sm" onClick={() => onEdit?.(row)}>
-            <Pencil size={14} />
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => onDelete?.(row)}>
-            <Trash2 size={14} />
-          </Button>
-        </div>
-      ),
+      render: (_, row) => {
+        const teacherId =
+          row.id || row._id;
+
+        const isActive =
+          row.profileStatus === 'Active';
+
+        const isUpdating =
+          statusUpdatingId === teacherId;
+
+        return (
+          <div
+            style={{
+              display: 'flex',
+              gap: 'var(--space-xs)',
+              alignItems: 'center',
+            }}
+          >
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => onEdit?.(row)}
+              aria-label={`Edit ${row.name}`}
+            >
+              <Pencil size={14} />
+            </Button>
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={isUpdating}
+              onClick={() =>
+                onStatusChange?.(row)
+              }
+              aria-label={
+                isActive
+                  ? `Deactivate ${row.name}`
+                  : `Activate ${row.name}`
+              }
+              title={
+                isActive
+                  ? 'Deactivate teacher'
+                  : 'Activate teacher'
+              }
+            >
+              <Power size={14} />
+            </Button>
+          </div>
+        );
+      },
     },
   ];
 
   return (
     <DataTable
       columns={columns}
-      data={mockTeachers}
+      data={teachers}
       searchPlaceholder="Search teachers..."
       toolbarActions={
-        <Button variant="primary" size="sm" onClick={onAdd}>
-          <Plus size={16} /> Add Teacher
+        <Button
+          type="button"
+          variant="primary"
+          size="sm"
+          onClick={onAdd}
+        >
+          <Plus size={16} />
+          Add Teacher
         </Button>
       }
     />
