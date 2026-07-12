@@ -261,7 +261,7 @@ export default function LectureForm({ batchId, onSubmit, onCancel, defaultValues
       </div>
 
       <Textarea
-        label="Assignment Brief / Prompt"
+        label="Description"
         name="assignmentDescription"
         required
         placeholder="Provide instructions for the code task..."

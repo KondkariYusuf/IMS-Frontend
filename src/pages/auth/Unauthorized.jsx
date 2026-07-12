@@ -1,8 +1,22 @@
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../hooks/useAuth';
 import Button from '../../components/common/Button';
 
 export default function Unauthorized() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const handleGoBack = () => {
+    if (user?.role === 'admin') {
+      navigate('/admin');
+    } else if (user?.role === 'teacher') {
+      navigate('/teacher');
+    } else if (user?.role === 'student') {
+      navigate('/student');
+    } else {
+      navigate('/login');
+    }
+  };
 
   return (
     <div style={{
@@ -24,7 +38,7 @@ export default function Unauthorized() {
       <p style={{ color: 'var(--color-text-secondary)', marginBottom: 'var(--space-xl)' }}>
         You do not have permission to view this page.
       </p>
-      <Button variant="primary" onClick={() => navigate(-1)}>
+      <Button variant="primary" onClick={handleGoBack}>
         Go Back
       </Button>
     </div>

@@ -37,7 +37,8 @@ export default function Login() {
         return;
       }
 
-      if (from) {
+      const isRolePath = from && (from.startsWith('/admin') || from.startsWith('/teacher') || from.startsWith('/student'));
+      if (from && (!isRolePath || from.startsWith(`/${result.role}`))) {
         navigate(from, { replace: true });
         return;
       }
