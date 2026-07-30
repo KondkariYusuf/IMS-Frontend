@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
     CheckCircle,
     ClipboardCheck,
@@ -11,17 +11,20 @@ import { useForm } from 'react-hook-form';
 
 import Badge from '../../common/Badge';
 import Button from '../../common/Button';
+import ConfirmDialog from '../../common/ConfirmDialog';
 import DataTable from '../../common/DataTable';
-import FileUpload from '../../common/FileUpload';
 import Input from '../../common/Input';
 import Modal from '../../common/Modal';
 import Select from '../../common/Select';
-import Textarea from '../../common/Textarea';
-import ConfirmDialog from '../../common/ConfirmDialog';
 
-import { CSV_ACCEPT } from '../../../utils/constants';
+import {
+    createQuiz,
+    deleteQuiz,
+    getQuizResults,
+    getQuizzes,
+} from '../../../api/quizapi';
+
 import { downloadCSVTemplate } from '../../../utils/downloadTemplate';
-import { mockQuizResults } from '../../../api/mockData';
 
 const QUIZ_RESULTS_TEMPLATE_HEADERS = [
     'studentId',
@@ -34,142 +37,308 @@ const QUIZ_RESULTS_TEMPLATE_ROWS = [
     {
         studentId: 'student-001',
         quizId: 'quiz-001',
-        score: 85,
-        maxScore: 100,
+        score: 4,
+        maxScore: 5,
     },
     {
         studentId: 'student-002',
         quizId: 'quiz-001',
-        score: 92,
-        maxScore: 100,
+        score: 5,
+        maxScore: 5,
     },
 ];
 
+function getId(item) {
+    return item?._id || item?.id || '';
+}
+
+function detectQuizPlatform(link = '') {
+    const normalizedLink = String(link).toLowerCase();
+
+    if (normalizedLink.includes('kahoot')) {
+        return 'Kahoot';
+    }
+
+    if (
+        normalizedLink.includes('forms.google') ||
+        normalizedLink.includes('docs.google.com/forms')
+    ) {
+        return 'Google Forms';
+    }
+
+    return 'External';
+}
+
+function formatDeadline(value) {
+    if (!value) {
+        return '—';
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return '—';
+    }
+
+    return date.toLocaleString();
+}
+
 function AdminQuizForm({
-    topics,
     lectures,
+    quizzes,
     onSubmit,
     onCancel,
 }) {
+    const assignedSessionIds = useMemo(
+        () =>
+            new Set(
+                quizzes.map(
+                    (quiz) =>
+                        quiz.sessionId ||
+                        quiz.lectureId
+                )
+            ),
+        [quizzes]
+    );
+
+    const availableLectures = useMemo(
+        () =>
+            lectures.filter(
+                (lecture) =>
+                    !assignedSessionIds.has(getId(lecture))
+            ),
+        [lectures, assignedSessionIds]
+    );
+
     const {
         register,
         handleSubmit,
-        formState: { errors },
+        reset,
+        watch,
+        formState: {
+            errors,
+            isSubmitting,
+        },
     } = useForm({
         defaultValues: {
             title: '',
-            topicId: '',
-            lectureId: '',
-            source: 'google_forms',
-            externalUrl: '',
-            maxScore: 100,
-            description: '',
+            sessionId: '',
+            link: '',
+            submissionDeadline: '',
+            totalMarks: 5,
+            passingMarks: 2.5,
+            totaldurationInMins: 30,
         },
     });
 
+    const totalMarks = Number(watch('totalMarks')) || 0;
+
+    const handleFormSubmit = async (data) => {
+        await onSubmit({
+            title: data.title.trim(),
+            sessionId: data.sessionId,
+            link: data.link.trim(),
+            submissionDeadline: new Date(
+                data.submissionDeadline
+            ).toISOString(),
+            totalMarks: Number(data.totalMarks),
+            passingMarks: Number(data.passingMarks),
+            totaldurationInMins: Number(
+                data.totaldurationInMins
+            ),
+        });
+
+        reset();
+    };
+
     return (
         <form
-            onSubmit={handleSubmit(onSubmit)}
+            onSubmit={handleSubmit(handleFormSubmit)}
             style={{
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 'var(--space-md)',
             }}
         >
+            {availableLectures.length === 0 && (
+                <div
+                    style={{
+                        padding: 'var(--space-md)',
+                        borderRadius: 'var(--radius-md)',
+                        background:
+                            'var(--color-surface-secondary)',
+                        color:
+                            'var(--color-text-secondary)',
+                        fontSize: 'var(--text-sm)',
+                    }}
+                >
+                    Every lecture in this batch already has a
+                    quiz. Create another lecture before creating
+                    another quiz.
+                </div>
+            )}
+
             <Input
                 label="Quiz Title"
                 name="title"
+                placeholder="Example: JavaScript Fundamentals"
                 required
                 error={errors.title?.message}
                 {...register('title', {
                     required: 'Quiz title is required',
-                })}
-            />
-
-            <Select
-                label="Topic"
-                name="topicId"
-                options={[
-                    {
-                        value: '',
-                        label: 'Select topic',
+                    minLength: {
+                        value: 3,
+                        message:
+                            'Quiz title must contain at least 3 characters',
                     },
-                    ...topics.map((topic) => ({
-                        value: topic.id,
-                        label: topic.title,
-                    })),
-                ]}
-                error={errors.topicId?.message}
-                {...register('topicId', {
-                    required: 'Topic is required',
+                    maxLength: {
+                        value: 120,
+                        message:
+                            'Quiz title cannot exceed 120 characters',
+                    },
                 })}
             />
 
             <Select
                 label="Lecture"
-                name="lectureId"
+                name="sessionId"
                 options={[
                     {
                         value: '',
-                        label: 'No lecture selected',
+                        label: 'Select a lecture',
                     },
-                    ...lectures.map((lecture) => ({
-                        value: lecture.id,
-                        label: lecture.title,
-                    })),
+                    ...availableLectures.map(
+                        (lecture) => ({
+                            value: getId(lecture),
+                            label:
+                                lecture.title ||
+                                'Untitled lecture',
+                        })
+                    ),
                 ]}
-                {...register('lectureId')}
-            />
-
-            <Select
-                label="Quiz Platform"
-                name="source"
-                options={[
-                    {
-                        value: 'google_forms',
-                        label: 'Google Forms',
-                    },
-                    {
-                        value: 'kahoot',
-                        label: 'Kahoot',
-                    },
-                    {
-                        value: 'internal',
-                        label: 'Internal Quiz',
-                    },
-                ]}
-                {...register('source')}
+                required
+                error={errors.sessionId?.message}
+                {...register('sessionId', {
+                    required: 'Lecture is required',
+                })}
             />
 
             <Input
                 label="Quiz URL"
-                name="externalUrl"
+                name="link"
                 type="url"
                 placeholder="https://forms.google.com/..."
-                {...register('externalUrl')}
-            />
-
-            <Input
-                label="Maximum Score"
-                name="maxScore"
-                type="number"
-                min="1"
                 required
-                error={errors.maxScore?.message}
-                {...register('maxScore', {
-                    required: 'Maximum score is required',
-                    min: {
-                        value: 1,
-                        message: 'Score must be at least 1',
+                error={errors.link?.message}
+                {...register('link', {
+                    required: 'Quiz URL is required',
+                    validate: (value) => {
+                        try {
+                            const url = new URL(value);
+
+                            if (
+                                url.protocol !== 'http:' &&
+                                url.protocol !== 'https:'
+                            ) {
+                                return 'Enter a valid quiz URL';
+                            }
+
+                            return true;
+                        } catch {
+                            return 'Enter a valid quiz URL';
+                        }
                     },
                 })}
             />
 
-            <Textarea
-                label="Description"
-                name="description"
-                rows={4}
-                {...register('description')}
+            <Input
+                label="Submission Deadline"
+                name="submissionDeadline"
+                type="datetime-local"
+                required
+                error={
+                    errors.submissionDeadline?.message
+                }
+                {...register('submissionDeadline', {
+                    required:
+                        'Submission deadline is required',
+                    validate: (value) => {
+                        const deadline = new Date(value);
+
+                        if (
+                            Number.isNaN(deadline.getTime())
+                        ) {
+                            return 'Enter a valid deadline';
+                        }
+
+                        if (deadline <= new Date()) {
+                            return 'Deadline must be in the future';
+                        }
+
+                        return true;
+                    },
+                })}
+            />
+
+            <Input
+                label="Total Marks"
+                name="totalMarks"
+                type="number"
+                min="1"
+                step="0.5"
+                required
+                error={errors.totalMarks?.message}
+                {...register('totalMarks', {
+                    required: 'Total marks are required',
+                    valueAsNumber: true,
+                    min: {
+                        value: 1,
+                        message:
+                            'Total marks must be at least 1',
+                    },
+                })}
+            />
+
+            <Input
+                label="Passing Marks"
+                name="passingMarks"
+                type="number"
+                min="0"
+                step="0.5"
+                required
+                error={errors.passingMarks?.message}
+                {...register('passingMarks', {
+                    required: 'Passing marks are required',
+                    valueAsNumber: true,
+                    min: {
+                        value: 0,
+                        message:
+                            'Passing marks cannot be negative',
+                    },
+                    validate: (value) =>
+                        Number(value) <= totalMarks ||
+                        'Passing marks cannot exceed total marks',
+                })}
+            />
+
+            <Input
+                label="Duration in Minutes"
+                name="totaldurationInMins"
+                type="number"
+                min="1"
+                required
+                error={
+                    errors.totaldurationInMins?.message
+                }
+                {...register('totaldurationInMins', {
+                    required: 'Quiz duration is required',
+                    valueAsNumber: true,
+                    min: {
+                        value: 1,
+                        message:
+                            'Quiz duration must be at least 1 minute',
+                    },
+                })}
             />
 
             <div
@@ -183,6 +352,7 @@ function AdminQuizForm({
                     type="button"
                     variant="ghost"
                     onClick={onCancel}
+                    disabled={isSubmitting}
                 >
                     Cancel
                 </Button>
@@ -190,8 +360,14 @@ function AdminQuizForm({
                 <Button
                     type="submit"
                     variant="primary"
+                    disabled={
+                        isSubmitting ||
+                        availableLectures.length === 0
+                    }
                 >
-                    Create Quiz
+                    {isSubmitting
+                        ? 'Creating...'
+                        : 'Create Quiz'}
                 </Button>
             </div>
         </form>
@@ -203,85 +379,308 @@ export default function AdminQuizPanel({
     topics = [],
     lectures = [],
 }) {
-    const [quizzes, setQuizzes] = useState([
-        {
-            id: 'quiz-001',
-            batchId: 'batch-001',
-            topicId: 'topic-001',
-            lectureId: 'lec-001',
-            title: 'HTML Basics',
-            source: 'google_forms',
-            externalUrl: 'https://forms.google.com',
-            maxScore: 100,
-            status: 'published',
-            resultCount: mockQuizResults.length,
-        },
-    ]);
+    const [quizzes, setQuizzes] = useState([]);
+    const [quizResults, setQuizResults] = useState([]);
 
-    const [createOpen, setCreateOpen] = useState(false);
-    const [quizToDelete, setQuizToDelete] = useState(null);
-    const [resultsQuiz, setResultsQuiz] = useState(null);
-    const [uploadMessage, setUploadMessage] = useState('');
-    const [templateMessage, setTemplateMessage] = useState('');
+    const [isLoading, setIsLoading] = useState(true);
+    const [isLoadingResults, setIsLoadingResults] =
+        useState(false);
+    const [isDeleting, setIsDeleting] =
+        useState(false);
+
+    const [createOpen, setCreateOpen] =
+        useState(false);
+    const [quizToDelete, setQuizToDelete] =
+        useState(null);
+    const [resultsQuiz, setResultsQuiz] =
+        useState(null);
+
+    const [requestError, setRequestError] =
+        useState('');
+    const [successMessage, setSuccessMessage] =
+        useState('');
+    const [templateMessage, setTemplateMessage] =
+        useState('');
+
+    const lectureMap = useMemo(
+        () =>
+            Object.fromEntries(
+                lectures.map((lecture) => [
+                    getId(lecture),
+                    lecture,
+                ])
+            ),
+        [lectures]
+    );
+
+    const topicMap = useMemo(
+        () =>
+            Object.fromEntries(
+                topics.map((topic) => [
+                    getId(topic),
+                    topic.title,
+                ])
+            ),
+        [topics]
+    );
+
+    const loadQuizzes = async () => {
+        setIsLoading(true);
+        setRequestError('');
+
+        try {
+            const response = await getQuizzes();
+
+            const quizList = Array.isArray(response)
+                ? response
+                : response?.quizzes ||
+                response?.data ||
+                [];
+
+            setQuizzes(
+                Array.isArray(quizList)
+                    ? quizList
+                    : []
+            );
+        } catch (error) {
+            setRequestError(
+                error?.response?.data?.message ||
+                error?.message ||
+                'Failed to load quizzes'
+            );
+
+            setQuizzes([]);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        loadQuizzes();
+    }, []);
+
+    useEffect(() => {
+        setCreateOpen(false);
+        setQuizToDelete(null);
+        setResultsQuiz(null);
+        setQuizResults([]);
+        setRequestError('');
+        setSuccessMessage('');
+    }, [batchId]);
 
     const visibleQuizzes = useMemo(
         () =>
-            quizzes.filter(
-                (quiz) => !batchId || quiz.batchId === batchId
-            ),
-        [quizzes, batchId]
+            quizzes
+                .filter(
+                    (quiz) =>
+                        !batchId ||
+                        quiz.batchId === batchId
+                )
+                .map((quiz) => {
+                    const sessionId =
+                        quiz.sessionId ||
+                        quiz.lectureId;
+
+                    const lecture =
+                        lectureMap[sessionId];
+
+                    const topicId =
+                        lecture?.topicId ||
+                        lecture?.topicIds?.[0] ||
+                        '';
+
+                    return {
+                        ...quiz,
+                        id: getId(quiz),
+                        sessionId,
+                        lectureTitle:
+                            lecture?.title ||
+                            'Lecture unavailable',
+                        topicId,
+                        platform:
+                            detectQuizPlatform(
+                                quiz.link
+                            ),
+                        status: 'published',
+                        resultCount:
+                            quiz.resultCount || 0,
+                    };
+                }),
+        [quizzes, batchId, lectureMap]
     );
 
-    const topicMap = Object.fromEntries(
-        topics.map((topic) => [topic.id, topic.title])
-    );
+    const handleCreateQuiz = async (data) => {
+        setRequestError('');
+        setSuccessMessage('');
 
-    const handleCreateQuiz = (data) => {
-        setQuizzes((currentQuizzes) => [
-            ...currentQuizzes,
-            {
-                id: `quiz-${Date.now()}`,
-                batchId,
-                ...data,
-                maxScore: Number(data.maxScore),
-                status: 'published',
-                resultCount: 0,
-            },
-        ]);
+        try {
+            const lecture =
+                lectureMap[data.sessionId];
 
-        setCreateOpen(false);
+            if (!lecture) {
+                throw new Error(
+                    'Selected lecture was not found'
+                );
+            }
+
+            const resolvedBatchId =
+                lecture.batchId || batchId;
+
+            if (!resolvedBatchId) {
+                throw new Error(
+                    'Batch could not be determined for the selected lecture'
+                );
+            }
+
+            const createdQuiz = await createQuiz({
+                title: data.title,
+                batchId: resolvedBatchId,
+                sessionId: data.sessionId,
+                link: data.link,
+                submissionDeadline:
+                    data.submissionDeadline,
+                totalMarks: data.totalMarks,
+                passingMarks: data.passingMarks,
+                totaldurationInMins:
+                    data.totaldurationInMins,
+            });
+
+            if (!createdQuiz) {
+                await loadQuizzes();
+            } else {
+                setQuizzes((current) => [
+                    createdQuiz,
+                    ...current.filter(
+                        (quiz) =>
+                            getId(quiz) !==
+                            getId(createdQuiz)
+                    ),
+                ]);
+            }
+
+            setCreateOpen(false);
+            setSuccessMessage(
+                'Quiz created successfully.'
+            );
+        } catch (error) {
+            setRequestError(
+                error?.response?.data?.message ||
+                error?.message ||
+                'Failed to create quiz'
+            );
+
+            throw error;
+        }
     };
 
-    const handleDelete = () => {
-        if (!quizToDelete) {
+    const handleDelete = async () => {
+        if (!quizToDelete || isDeleting) {
             return;
         }
 
-        setQuizzes((currentQuizzes) =>
-            currentQuizzes.filter(
-                (quiz) => quiz.id !== quizToDelete.id
-            )
-        );
+        const quizId = getId(quizToDelete);
+
+        if (!quizId) {
+            setRequestError(
+                'Quiz ID is unavailable'
+            );
+            return;
+        }
+
+        setIsDeleting(true);
+        setRequestError('');
+        setSuccessMessage('');
+
+        try {
+            await deleteQuiz(quizId);
+
+            setQuizzes((current) =>
+                current.filter(
+                    (quiz) =>
+                        getId(quiz) !== quizId
+                )
+            );
+
+            setQuizToDelete(null);
+            setSuccessMessage(
+                'Quiz deleted successfully.'
+            );
+        } catch (error) {
+            setRequestError(
+                error?.response?.data?.message ||
+                error?.message ||
+                'Failed to delete quiz'
+            );
+        } finally {
+            setIsDeleting(false);
+        }
+    };
+
+    const handleCloseDeleteDialog = () => {
+        if (isDeleting) {
+            return;
+        }
 
         setQuizToDelete(null);
     };
 
+    const handleOpenResults = async (quiz) => {
+        const quizId = getId(quiz);
+
+        setResultsQuiz(quiz);
+        setQuizResults([]);
+        setIsLoadingResults(true);
+        setRequestError('');
+        setTemplateMessage('');
+
+        try {
+            const response = await getQuizResults(
+                quizId
+            );
+
+            const results = Array.isArray(response)
+                ? response
+                : response?.results ||
+                response?.quizResults ||
+                response?.data ||
+                [];
+
+            setQuizResults(
+                Array.isArray(results)
+                    ? results
+                    : []
+            );
+        } catch (error) {
+            setRequestError(
+                error?.response?.data?.message ||
+                error?.message ||
+                'Failed to load quiz results'
+            );
+        } finally {
+            setIsLoadingResults(false);
+        }
+    };
+
+    const handleResultsModalClose = () => {
+        setResultsQuiz(null);
+        setQuizResults([]);
+        setTemplateMessage('');
+        setRequestError('');
+    };
+
     const handleDownloadTemplate = () => {
         downloadCSVTemplate({
-            filename: 'template_quiz_results.csv',
-            headers: QUIZ_RESULTS_TEMPLATE_HEADERS,
-            exampleRows: QUIZ_RESULTS_TEMPLATE_ROWS,
+            filename:
+                'template_quiz_results.csv',
+            headers:
+                QUIZ_RESULTS_TEMPLATE_HEADERS,
+            exampleRows:
+                QUIZ_RESULTS_TEMPLATE_ROWS,
         });
 
         setTemplateMessage(
             'Quiz results template downloaded successfully.'
         );
-    };
-
-    const handleResultsModalClose = () => {
-        setResultsQuiz(null);
-        setUploadMessage('');
-        setTemplateMessage('');
     };
 
     const columns = [
@@ -295,26 +694,33 @@ export default function AdminQuizPanel({
                     <div
                         style={{
                             marginTop: '2px',
-                            color: 'var(--color-text-secondary)',
-                            fontSize: 'var(--text-xs)',
+                            color:
+                                'var(--color-text-secondary)',
+                            fontSize:
+                                'var(--text-xs)',
                         }}
                     >
-                        {topicMap[row.topicId] || 'Topic unavailable'}
+                        {topicMap[row.topicId] ||
+                            row.lectureTitle}
                     </div>
                 </div>
             ),
         },
         {
-            key: 'source',
+            key: 'lectureTitle',
+            label: 'Lecture',
+        },
+        {
+            key: 'platform',
             label: 'Platform',
             render: (value) => (
                 <Badge variant="info">
-                    {value.replace('_', ' ')}
+                    {value}
                 </Badge>
             ),
         },
         {
-            key: 'externalUrl',
+            key: 'link',
             label: 'Link',
             render: (value) =>
                 value ? (
@@ -322,12 +728,17 @@ export default function AdminQuizPanel({
                         href={value}
                         target="_blank"
                         rel="noreferrer"
+                        onClick={(event) =>
+                            event.stopPropagation()
+                        }
                         style={{
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '4px',
-                            color: 'var(--color-accent)',
-                            fontWeight: 'var(--font-bold)',
+                            color:
+                                'var(--color-accent)',
+                            fontWeight:
+                                'var(--font-bold)',
                         }}
                     >
                         Open
@@ -338,12 +749,21 @@ export default function AdminQuizPanel({
                 ),
         },
         {
-            key: 'maxScore',
-            label: 'Max Score',
+            key: 'submissionDeadline',
+            label: 'Deadline',
+            render: formatDeadline,
         },
         {
-            key: 'resultCount',
-            label: 'Results',
+            key: 'totalMarks',
+            label: 'Marks',
+            render: (value, row) =>
+                `${row.passingMarks}/${value}`,
+        },
+        {
+            key: 'totaldurationInMins',
+            label: 'Duration',
+            render: (value) =>
+                `${value} min`,
         },
         {
             key: 'status',
@@ -371,7 +791,9 @@ export default function AdminQuizPanel({
                         type="button"
                         variant="secondary"
                         size="sm"
-                        onClick={() => setResultsQuiz(row)}
+                        onClick={() =>
+                            handleOpenResults(row)
+                        }
                     >
                         Results
                     </Button>
@@ -380,12 +802,43 @@ export default function AdminQuizPanel({
                         type="button"
                         variant="danger"
                         size="sm"
-                        onClick={() => setQuizToDelete(row)}
+                        onClick={() =>
+                            setQuizToDelete(row)
+                        }
                     >
                         <Trash2 size={14} />
                     </Button>
                 </div>
             ),
+        },
+    ];
+
+    const resultColumns = [
+        {
+            key: 'studentName',
+            label: 'Student',
+            render: (value, row) =>
+                value ||
+                row.student?.name ||
+                row.studentId ||
+                'Unknown student',
+        },
+        {
+            key: 'score',
+            label: 'Score',
+            render: (value, row) => (
+                <strong>
+                    {value ?? row.marksApplied ?? 0}/
+                    {row.maxScore ||
+                        resultsQuiz?.totalMarks ||
+                        5}
+                </strong>
+            ),
+        },
+        {
+            key: 'feedback',
+            label: 'Feedback',
+            render: (value) => value || '—',
         },
     ];
 
@@ -401,7 +854,8 @@ export default function AdminQuizPanel({
                 <div
                     style={{
                         display: 'flex',
-                        justifyContent: 'space-between',
+                        justifyContent:
+                            'space-between',
                         alignItems: 'center',
                     }}
                 >
@@ -411,8 +865,10 @@ export default function AdminQuizPanel({
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: 'var(--space-xs)',
-                                fontSize: 'var(--text-lg)',
-                                fontWeight: 'var(--font-bold)',
+                                fontSize:
+                                    'var(--text-lg)',
+                                fontWeight:
+                                    'var(--font-bold)',
                             }}
                         >
                             <ClipboardCheck size={20} />
@@ -422,10 +878,12 @@ export default function AdminQuizPanel({
                         <p
                             style={{
                                 marginTop: '4px',
-                                color: 'var(--color-text-secondary)',
+                                color:
+                                    'var(--color-text-secondary)',
                             }}
                         >
-                            Connect Google Forms, Kahoot, or internal quizzes.
+                            Create and manage quizzes for
+                            lectures in this batch.
                         </p>
                     </div>
 
@@ -433,31 +891,120 @@ export default function AdminQuizPanel({
                         type="button"
                         variant="primary"
                         size="sm"
-                        onClick={() => setCreateOpen(true)}
+                        onClick={() => {
+                            setRequestError('');
+                            setSuccessMessage('');
+                            setCreateOpen(true);
+                        }}
+                        disabled={
+                            lectures.length === 0 ||
+                            visibleQuizzes.length >=
+                            lectures.length
+                        }
                     >
                         <Plus size={15} />
                         Create Quiz
                     </Button>
                 </div>
 
-                <DataTable
-                    columns={columns}
-                    data={visibleQuizzes}
-                    searchPlaceholder="Search quizzes..."
-                />
+                {requestError && (
+                    <div
+                        style={{
+                            padding:
+                                'var(--space-sm) var(--space-md)',
+                            borderRadius:
+                                'var(--radius-md)',
+                            background:
+                                'var(--color-error-light)',
+                            color:
+                                'var(--color-error)',
+                            fontSize:
+                                'var(--text-sm)',
+                            fontWeight:
+                                'var(--font-semibold)',
+                        }}
+                    >
+                        {requestError}
+                    </div>
+                )}
+
+                {successMessage && (
+                    <div
+                        style={{
+                            padding:
+                                'var(--space-sm) var(--space-md)',
+                            borderRadius:
+                                'var(--radius-md)',
+                            background:
+                                'var(--color-success-light)',
+                            color:
+                                'var(--color-success)',
+                            fontSize:
+                                'var(--text-sm)',
+                            fontWeight:
+                                'var(--font-semibold)',
+                        }}
+                    >
+                        {successMessage}
+                    </div>
+                )}
+
+                {isLoading ? (
+                    <div
+                        style={{
+                            padding: 'var(--space-lg)',
+                            textAlign: 'center',
+                            color:
+                                'var(--color-text-secondary)',
+                        }}
+                    >
+                        Loading quizzes...
+                    </div>
+                ) : (
+                    <DataTable
+                        columns={columns}
+                        data={visibleQuizzes}
+                        searchPlaceholder="Search quizzes..."
+                    />
+                )}
             </div>
 
             <Modal
                 isOpen={createOpen}
-                onClose={() => setCreateOpen(false)}
+                onClose={() =>
+                    setCreateOpen(false)
+                }
                 title="Create Quiz"
                 size="lg"
             >
+                {requestError && (
+                    <div
+                        style={{
+                            marginBottom:
+                                'var(--space-md)',
+                            padding:
+                                'var(--space-sm) var(--space-md)',
+                            borderRadius:
+                                'var(--radius-md)',
+                            background:
+                                'var(--color-error-light)',
+                            color:
+                                'var(--color-error)',
+                            fontSize:
+                                'var(--text-sm)',
+                        }}
+                    >
+                        {requestError}
+                    </div>
+                )}
+
                 <AdminQuizForm
-                    topics={topics}
                     lectures={lectures}
+                    quizzes={visibleQuizzes}
                     onSubmit={handleCreateQuiz}
-                    onCancel={() => setCreateOpen(false)}
+                    onCancel={() =>
+                        setCreateOpen(false)
+                    }
                 />
             </Modal>
 
@@ -480,10 +1027,13 @@ export default function AdminQuizPanel({
                                 type="button"
                                 variant="secondary"
                                 size="sm"
-                                onClick={handleDownloadTemplate}
+                                onClick={
+                                    handleDownloadTemplate
+                                }
                             >
                                 <Download size={16} />
-                                Download Quiz Results Template
+                                Download Quiz Results
+                                Template
                             </Button>
                         </div>
 
@@ -496,60 +1046,46 @@ export default function AdminQuizPanel({
 
                         <div
                             style={{
-                                padding: 'var(--space-sm) var(--space-md)',
-                                border: '2px solid var(--border-color)',
-                                backgroundColor: 'var(--color-bg)',
-                                color: 'var(--color-text-secondary)',
-                                fontSize: 'var(--text-xs)',
+                                padding:
+                                    'var(--space-sm) var(--space-md)',
+                                border:
+                                    '2px solid var(--border-color)',
+                                backgroundColor:
+                                    'var(--color-bg)',
+                                color:
+                                    'var(--color-text-secondary)',
+                                fontSize:
+                                    'var(--text-xs)',
                                 lineHeight: 1.6,
                             }}
                         >
                             Required columns:
                             <br />
                             <strong>
-                                studentId, quizId, score, maxScore
+                                studentId, quizId, score,
+                                maxScore
                             </strong>
                         </div>
 
-                        <FileUpload
-                            label="Upload Quiz Results CSV"
-                            accept={CSV_ACCEPT}
-                            onFileSelect={(file) => {
-                                if (file) {
-                                    setUploadMessage(
-                                        `${file.name} selected for ${resultsQuiz.title}.`
-                                    );
-                                } else {
-                                    setUploadMessage('');
-                                }
-                            }}
-                        />
-
-                        {uploadMessage && (
-                            <Badge variant="info">
-                                {uploadMessage}
-                            </Badge>
+                        {isLoadingResults ? (
+                            <div
+                                style={{
+                                    padding:
+                                        'var(--space-lg)',
+                                    textAlign: 'center',
+                                    color:
+                                        'var(--color-text-secondary)',
+                                }}
+                            >
+                                Loading quiz results...
+                            </div>
+                        ) : (
+                            <DataTable
+                                columns={resultColumns}
+                                data={quizResults}
+                                searchable={false}
+                            />
                         )}
-
-                        <DataTable
-                            columns={[
-                                {
-                                    key: 'studentName',
-                                    label: 'Student',
-                                },
-                                {
-                                    key: 'score',
-                                    label: 'Score',
-                                    render: (value, row) => (
-                                        <strong>
-                                            {value}/{row.maxScore}
-                                        </strong>
-                                    ),
-                                },
-                            ]}
-                            data={mockQuizResults}
-                            searchable={false}
-                        />
                     </div>
                 )}
             </Modal>
@@ -564,8 +1100,9 @@ export default function AdminQuizPanel({
                 }
                 confirmLabel="Delete"
                 variant="danger"
+                loading={isDeleting}
                 onConfirm={handleDelete}
-                onCancel={() => setQuizToDelete(null)}
+                onClose={handleCloseDeleteDialog}
             />
         </>
     );

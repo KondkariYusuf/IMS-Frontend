@@ -19,9 +19,13 @@ export function useAuditLog(
         params
       ),
 
-    staleTime: 15 * 1000,
+    staleTime: 0,
 
     retry: 1,
+
+    refetchOnMount: 'always',
+
+    refetchOnWindowFocus: true,
 
     placeholderData:
       (previousData) =>

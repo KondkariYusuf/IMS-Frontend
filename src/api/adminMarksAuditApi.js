@@ -102,26 +102,56 @@ function normalizeAuditLog(log) {
 }
 
 function normalizeAuditResponse(result) {
-    const logs = Array.isArray(result)
-        ? result
-        : result?.logs || [];
+    const payload =
+        result?.data?.data ??
+        result?.data ??
+        result ??
+        {};
+
+    const rawLogs = Array.isArray(payload)
+        ? payload
+        : payload?.logs || [];
+
+    const logs = Array.isArray(rawLogs)
+        ? rawLogs.map(normalizeAuditLog)
+        : [];
+
+    const pagination =
+        payload?.pagination || {
+            page: 1,
+            limit: logs.length || 20,
+            total: logs.length,
+            totalPages: 1,
+        };
 
     return {
-        logs: logs.map(normalizeAuditLog),
+        logs,
 
-        pagination:
-            result?.pagination || {
-                page: 1,
-                limit: logs.length || 20,
-                total: logs.length,
-                totalPages: 1,
-            },
+        pagination: {
+            page:
+                Number(pagination.page) || 1,
+
+            limit:
+                Number(pagination.limit) ||
+                logs.length ||
+                20,
+
+            total:
+                Number(pagination.total) ||
+                logs.length,
+
+            totalPages:
+                Number(
+                    pagination.totalPages
+                ) || 1,
+        },
 
         exportedAt:
-            result?.exportedAt || null,
+            payload?.exportedAt || null,
 
         count:
-            result?.count ?? logs.length,
+            Number(payload?.count) ||
+            logs.length,
     };
 }
 
